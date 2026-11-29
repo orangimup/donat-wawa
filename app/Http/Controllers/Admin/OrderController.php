@@ -264,9 +264,6 @@ class OrderController extends Controller
             'phone' => $order->customer_phone,
             'address' => $order->address,
             'distance_km' => $order->distance_km,
-            'delivery' => $order->delivery_label,
-            'delivery_date' => $order->delivery_date?->translatedFormat('d F Y'),
-            'delivery_slot' => $order->delivery_slot,
             'items' => $order->items->map(fn ($line) => [
                 'name' => $line->name,
                 'image' => $line->menuItem?->image_url ?? asset('assets/images/donat.png'),
@@ -306,7 +303,6 @@ class OrderController extends Controller
             'customer' => $order->customer_name,
             'items_label' => $lines->map(fn($i) => "{$i->name} ({$i->quantity})")->implode(', '),
             'items_popup' => $lines->map(fn($i) => "{$i->name} ({$i->quantity}x)")->implode(' • '),
-            'delivery' => $order->delivery_label,
             'total' => $order->total,
             'status' => $order->status,
             'rejection_reason' => $order->rejection_reason,

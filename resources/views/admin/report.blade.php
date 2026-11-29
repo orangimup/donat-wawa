@@ -176,7 +176,6 @@
                     <th style="width: 11%">{{ __('Date') }}</th>
                     <th style="width: 12%">{{ __('Customer') }}</th>
                     <th>{{ __('Items') }}</th>
-                    <th style="width: 8%">{{ __('Delivery') }}</th>
                     <th style="width: 9%">{{ __('Payment') }}</th>
                     <th class="right" style="width: 11%">{{ __('Total') }}</th>
                     <th style="width: 10%">{{ __('Status') }}</th>
@@ -190,14 +189,13 @@
                         <td>{{ $order->placed_at->translatedFormat('d M Y H:i') }}</td>
                         <td>{{ $order->customer_name }}</td>
                         <td>{{ $order->items->map(fn ($item) => $item->name . ' (' . $item->quantity . ')')->implode(', ') }}</td>
-                        <td>{{ $order->delivery_label }}</td>
                         <td>{{ $order->transaction?->metode_pembayaran ?? '-' }}</td>
                         <td class="right strong">{{ $money($order->total) }}</td>
                         <td><span class="dot" style="color: {{ $statusColors[$order->status] ?? '#4e342e' }};">&#9679;</span> <span class="strong" style="color: {{ $statusColors[$order->status] ?? '#4e342e' }};">{{ $statusLabels[$order->status] ?? $order->status }}</span></td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="9" class="empty">{{ __('No orders in this period.') }}</td>
+                        <td colspan="8" class="empty">{{ __('No orders in this period.') }}</td>
                     </tr>
                 @endforelse
             </tbody>

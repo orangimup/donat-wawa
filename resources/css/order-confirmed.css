@@ -191,7 +191,7 @@ body.page-order-confirmed {
 
 .confirm-details {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     gap: 20px;
     padding: 22px 24px 26px;
     margin-left: 20px;

@@ -9,23 +9,18 @@ use App\Services\PaymentService;
 use App\Services\ShippingException;
 use App\Services\ShippingService;
 use App\Services\RefundService;
-use Carbon\Carbon;
 use App\Services\OrderService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class CheckoutController extends Controller
 {
     public function index(): View
     {
-        return view('user.checkout', [
-            'deliverySlots' => Order::DELIVERY_SLOTS,
-            'earliestPreOrderDate' => Carbon::tomorrow(Order::TIMEZONE)->toDateString(),
-        ]);
+        return view('user.checkout');
     }
 
     public function syncBasket(Request $request): JsonResponse
@@ -74,8 +69,6 @@ class CheckoutController extends Controller
 
     public function store(Request $request, OrderService $orders, ShippingService $shipping): JsonResponse
     {
-        $earliest = Carbon::tomorrow(Order::TIMEZONE)->toDateString();
-
         $data = $request->validate([
             'name' => ['required', 'string', 'max:100'],
             'phone' => ['required', 'string', 'regex:/^[0-9+\s-]{8,15}$/'],
@@ -83,9 +76,6 @@ class CheckoutController extends Controller
             'lng' => ['required', 'numeric', 'between:-180,180'],
             'address_area' => ['required', 'string', 'max:255'],
             'address_detail' => ['required', 'string', 'max:200'],
-            'delivery_type' => ['required', Rule::in(array_keys(Order::DELIVERY_LABELS))],
-            'delivery_date' => ['required_if:delivery_type,pre_order', 'nullable', 'date', 'after_or_equal:' . $earliest],
-            'delivery_slot' => ['required_if:delivery_type,pre_order', 'nullable', Rule::in(Order::DELIVERY_SLOTS)],
             'items' => ['required', 'array', 'min:1', 'max:50'],
             'items.*.slug' => ['required', 'string'],
             'items.*.qty' => ['required', 'integer', 'min:1', 'max:99'],

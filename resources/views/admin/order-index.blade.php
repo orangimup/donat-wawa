@@ -74,7 +74,6 @@
                         <th>{{ __('Customer') }}</th>
                         <th class="order-col-items">{{ __('Items') }}</th>
                         <th>{{ __('Total Price') }}</th>
-                        <th>{{ __('Type Delivery') }}</th>
                         <th>{{ __('Status') }}</th>
                         <th>{{ __('Actions') }}</th>
                     </tr>
@@ -87,7 +86,6 @@
                             <td>{{ $order['customer'] }}</td>
                             <td class="order-col-items"><span class="order-items">{{ $order['items_label'] }}</span></td>
                             <td class="order-total">{{ $formatRupiah($order['total']) }}</td>
-                            <td class="order-delivery">{{ __($order['delivery']) }}</td>
                             <td>
                                 <span class="order-status-pill order-status-{{ $order['status'] }}">
                                     {{ __($statusLabels[$order['status']]) }}
@@ -117,7 +115,6 @@
                                         data-order-id="{{ $order['id'] }}"
                                         data-code="{{ $order['code'] }}"
                                         data-customer="{{ $order['customer'] }}"
-                                        data-delivery="{{ __($order['delivery']) }}"
                                         data-total="{{ $formatRupiah($order['total']) }}"
                                         data-items="{{ $order['items_popup'] }}"
                                         data-status="{{ $order['status'] }}"
@@ -136,7 +133,7 @@
                         </tr>
                     @empty
                         <tr class="admin-empty-row">
-                            <td colspan="8">{{ __('No orders found.') }}</td>
+                            <td colspan="7">{{ __('No orders found.') }}</td>
                         </tr>
                     @endforelse
                 </tbody>
@@ -200,10 +197,6 @@
                             <div>
                                 <span class="order-summary-label">{{ __('Customer') }}</span>
                                 <div class="order-summary-value" id="confirmCustomer"></div>
-                            </div>
-                            <div>
-                                <span class="order-summary-label">{{ __('Delivery') }}</span>
-                                <div class="order-summary-value" id="confirmDelivery"></div>
                             </div>
                         </div>
                         <div class="order-summary-row">
@@ -366,7 +359,6 @@
                 setText('confirmCode', btn.dataset.code);
                 setText('confirmTotal', btn.dataset.total);
                 setText('confirmCustomer', btn.dataset.customer);
-                setText('confirmDelivery', btn.dataset.delivery);
                 setText('confirmItems', btn.dataset.items);
 
                 if (!keepFormState) {

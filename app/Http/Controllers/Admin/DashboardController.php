@@ -348,7 +348,6 @@ class DashboardController extends Controller
                 'customer' => $order->customer_name,
                 'items' => $order->items->map(fn ($item) => $item->name . ' (' . $item->quantity . ')')->implode(', '),
                 'total' => $order->total,
-                'delivery' => $order->delivery_label,
                 'status' => $order->status,
             ])
             ->all();

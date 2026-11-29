@@ -48,7 +48,6 @@ class OrderService
 
             $shippingFee = $quote['fee'];
             $address = $quote['address'];
-            $isPreOrder = $data['delivery_type'] === 'pre_order';
 
             $order = Order::create([
                 'id_pesanan' => Order::generateCode(),
@@ -58,9 +57,9 @@ class OrderService
                 'customer_phone' => $data['phone'],
                 'address' => $address,
                 'distance_km' => $quote['distance_km'],
-                'delivery_type' => $data['delivery_type'],
-                'delivery_date' => $isPreOrder ? $data['delivery_date'] : now(Order::TIMEZONE)->toDateString(),
-                'delivery_slot' => $isPreOrder ? $data['delivery_slot'] : null,
+                'delivery_type' => 'same_day',
+                'delivery_date' => now(Order::TIMEZONE)->toDateString(),
+                'delivery_slot' => null,
                 'subtotal' => $subtotal,
                 'shipping_fee' => $shippingFee,
                 'total' => $subtotal + $shippingFee,

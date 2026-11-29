@@ -242,7 +242,6 @@
                         <th>{{ __('Customer') }}</th>
                         <th class="dash-col-items">{{ __('Items') }}</th>
                         <th>{{ __('Total Price') }}</th>
-                        <th>{{ __('Type Delivery') }}</th>
                         <th>{{ __('Status') }}</th>
                     </tr>
                 </thead>
@@ -254,7 +253,6 @@
                             <td>{{ $order['customer'] }}</td>
                             <td class="dash-col-items"><span class="dash-items">{{ $order['items'] }}</span></td>
                             <td class="dash-nowrap">{{ $formatRupiah($order['total']) }}</td>
-                            <td class="dash-nowrap">{{ __($order['delivery']) }}</td>
                             <td>
                                 <span class="dash-status-pill dash-status-{{ $order['status'] }}">
                                     {{ __($statusLabels[$order['status']]) }}
@@ -263,7 +261,7 @@
                         </tr>
                     @empty
                         <tr class="admin-empty-row">
-                            <td colspan="7">{{ __('No orders yet.') }}</td>
+                            <td colspan="6">{{ __('No orders yet.') }}</td>
                         </tr>
                     @endforelse
                 </tbody>

@@ -77,10 +77,6 @@
                     <p id="confirmAddress">—</p>
                 </div>
                 <div class="confirm-details-block">
-                    <h3>{{ __('Delivery Time') }}</h3>
-                    <p id="confirmDeliveryLabel">—</p>
-                </div>
-                <div class="confirm-details-block">
                     <h3>{{ __('Phone') }}</h3>
                     <p id="confirmPhone">—</p>
                 </div>
@@ -101,10 +97,6 @@
         document.addEventListener('DOMContentLoaded', function () {
             const HISTORY_URL = '{{ route('settings.orders') }}';
             const CHECKOUT_URL = '{{ url('/checkout') }}';
-            const DELIVERY_LABEL = {
-                today: window.I18N.sameDay,
-                preorder: window.I18N.scheduled,
-            };
 
             let order = null;
             try {
@@ -180,8 +172,6 @@
                 document.getElementById('confirmAddress').textContent = order.address || '—';
                 document.getElementById('confirmPhone').textContent = order.phone || '—';
                 document.getElementById('confirmName').textContent = order.name || '—';
-                document.getElementById('confirmDeliveryLabel').textContent =
-                    DELIVERY_LABEL[order.deliveryMethod] || '—';
 
                 document.getElementById('confirmItems').innerHTML = order.items.map(function (item) {
                     return `

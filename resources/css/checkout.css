@@ -240,10 +240,6 @@ body.page-checkout {
     border-radius: 16px;
     padding: 16px;
     margin-top: 10px;
-    cursor: pointer;
-    transition:
-        background 0.15s ease,
-        border-color 0.15s ease;
 }
 
 .delivery-option.is-selected {
@@ -271,96 +267,6 @@ body.page-checkout {
 .delivery-option-price {
     font-weight: 700;
     color: var(--text-dark);
-}
-
-.delivery-schedule {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    margin-top: 8px;
-    padding: 14px 14px;
-    border: 1.5px dashed #e7b3b3;
-    border-radius: 16px;
-    overflow: hidden;
-    max-height: 140px;
-    opacity: 1;
-    transition:
-        max-height 0.28s ease,
-        opacity 0.22s ease,
-        margin-top 0.28s ease,
-        padding 0.28s ease;
-    scroll-margin-bottom: 140px;
-}
-
-.delivery-schedule[hidden] {
-    display: grid;
-    max-height: 0;
-    opacity: 0;
-    margin-top: 0;
-    padding-top: 0;
-    padding-bottom: 0;
-    border-color: transparent;
-    pointer-events: none;
-}
-
-.delivery-schedule label {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: var(--text-muted);
-}
-
-/* --- Date & time controls: styled to match theme --- */
-.delivery-schedule input[type="date"],
-.delivery-schedule select {
-    appearance: none;
-    -webkit-appearance: none;
-    border: 1.5px solid #e7b3b3;
-    background: #fff;
-    border-radius: 10px;
-    padding: 10px 12px;
-    font-family: inherit;
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: var(--text-dark);
-    accent-color: var(--maroon);
-    color-scheme: light;
-    cursor: pointer;
-    transition:
-        border-color 0.15s ease,
-        box-shadow 0.15s ease;
-}
-
-.delivery-schedule input[type="date"]:hover,
-.delivery-schedule select:hover {
-    border-color: var(--maroon);
-}
-
-.delivery-schedule input[type="date"]:focus,
-.delivery-schedule select:focus {
-    outline: none;
-    border-color: var(--maroon);
-    box-shadow: 0 0 0 3px rgba(160, 40, 40, 0.12);
-}
-
-.delivery-schedule input[type="date"]::-webkit-calendar-picker-indicator {
-    filter: invert(21%) sepia(64%) saturate(1526%) hue-rotate(325deg)
-        brightness(85%) contrast(89%);
-    cursor: pointer;
-    opacity: 0.85;
-}
-
-.delivery-schedule input[type="date"]::-webkit-calendar-picker-indicator:hover {
-    opacity: 1;
-}
-
-/* Custom dropdown arrow for the select (replaces default browser arrow) */
-.delivery-schedule select {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%23a02828' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 12px center;
 }
 
 .checkout-payment-bar {
@@ -419,9 +325,6 @@ body.page-checkout {
         grid-template-columns: 1fr;
     }
 
-    .delivery-schedule {
-        grid-template-columns: 1fr;
-    }
 }
 
 

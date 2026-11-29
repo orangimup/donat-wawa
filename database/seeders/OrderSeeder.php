@@ -28,11 +28,10 @@ class OrderSeeder extends Seeder
             'Jl. Kawi No. 7, Klojen, Kota Malang',
         ];
 
-        // status, delivery type, days ago, [[menu index, qty], ...], rejection reason
         $plan = [
             ['waiting', 'same_day', 0, [[0, 4], [3, 2]]],
             ['process', 'same_day', 1, [[2, 2], [4, 2]]],
-            ['shipped', 'pre_order', 4, [[0, 6]]],
+            ['shipped', 'same_day', 4, [[0, 6]]],
             ['done', 'same_day', 6, [[1, 4], [3, 2]]],
             ['rejected', 'same_day', 9, [[9, 3]], 'Hibiscus Bloom is sold out for today.'],
         ];
@@ -42,7 +41,6 @@ class OrderSeeder extends Seeder
 
             $user = $users[$i % $users->count()];
             $placedAt = now(Order::TIMEZONE)->subDays($daysAgo)->setTime(8 + ($i * 2) % 11, ($i * 13) % 60);
-            $isPreOrder = $delivery === 'pre_order';
 
             $items = collect($lines)->map(function (array $line) use ($menu) {
                 $menuItem = $menu[$line[0] % $menu->count()];
@@ -66,8 +64,6 @@ class OrderSeeder extends Seeder
                 'customer_phone' => $user->phone ?: '081234567890',
                 'address' => $addresses[$i % count($addresses)],
                 'delivery_type' => $delivery,
-                'delivery_date' => $isPreOrder ? $placedAt->copy()->addDays(2)->toDateString() : $placedAt->toDateString(),
-                'delivery_slot' => $isPreOrder ? Order::DELIVERY_SLOTS[$i % count(Order::DELIVERY_SLOTS)] : null,
                 'subtotal' => $subtotal,
                 'shipping_fee' => $shippingFee,
                 'total' => $subtotal + $shippingFee,

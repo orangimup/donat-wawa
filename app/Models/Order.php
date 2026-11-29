@@ -23,19 +23,6 @@ class Order extends Model
 
     public const SHIPPING_FEES = [
         'same_day' => 5000,
-        'pre_order' => 10000,
-    ];
-
-    public const DELIVERY_LABELS = [
-        'same_day' => 'Same-day',
-        'pre_order' => 'Pre-order',
-    ];
-
-    public const DELIVERY_SLOTS = [
-        '09:00 - 10:00',
-        '10:00 - 11:00',
-        '13:00 - 14:00',
-        '16:00 - 17:00',
     ];
 
     protected $fillable = [
@@ -47,8 +34,6 @@ class Order extends Model
         'address',
         'distance_km',
         'delivery_type',
-        'delivery_date',
-        'delivery_slot',
         'subtotal',
         'shipping_fee',
         'total',
@@ -62,7 +47,6 @@ class Order extends Model
     protected function casts(): array
     {
         return [
-            'delivery_date' => 'date',
             'confirmed_at' => 'datetime',
             'shipped_at' => 'datetime',
             'completed_at' => 'datetime',
@@ -115,13 +99,6 @@ class Order extends Model
     protected function displayCode(): Attribute
     {
         return Attribute::make(get: fn() => '#' . $this->id_pesanan);
-    }
-
-    protected function deliveryLabel(): Attribute
-    {
-        return Attribute::make(
-            get: fn() => self::DELIVERY_LABELS[$this->delivery_type] ?? $this->delivery_type,
-        );
     }
 
     protected function placedAt(): Attribute

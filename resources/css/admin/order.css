@@ -20,8 +20,7 @@
     color: var(--text-body);
 }
 
-.order-total,
-.order-delivery {
+.order-total {
     white-space: nowrap;
 }
 

@@ -115,47 +115,6 @@
                         <input type="text" id="addressDetail" name="address_detail" maxlength="200" required
                             placeholder="{{ __('House number, landmark, e.g. green gate next to the mosque') }}">
                     </label>
-
-                    <div class="checkout-field">
-                        <span class="checkout-field-label">{{ __('Delivery Time') }}</span>
-
-                        <div class="delivery-option" id="deliveryToday" data-method="today">
-                            <div class="delivery-option-head">
-                                <strong>{{ __('Same-Day') }}</strong>
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"></path>
-                                </svg>
-                            </div>
-                            <p>{{ __('Estimated arrival in 60-90 minutes') }}</p>
-                        </div>
-
-                        <div class="delivery-option" id="deliveryPreorder" data-method="preorder">
-                            <div class="delivery-option-head">
-                                <strong>{{ __('Scheduled Order') }}</strong>
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                    <rect x="3" y="4" width="18" height="18" rx="2"></rect>
-                                    <path d="M16 2v4M8 2v4M3 10h18"></path>
-                                </svg>
-                            </div>
-                            <p>{{ __('Choose your own delivery time') }}</p>
-                        </div>
-
-                        <div class="delivery-schedule" id="deliverySchedule" hidden>
-                            <label>
-                                <span>{{ __('Delivery Date') }}</span>
-                                <input type="date" name="delivery_date" min="{{ $earliestPreOrderDate }}">
-                            </label>
-                            <label>
-                                <span>{{ __('Delivery Slot') }}</span>
-                                <select name="delivery_time">
-                                    @foreach ($deliverySlots as $slot)
-                                        <option>{{ $slot }}</option>
-                                    @endforeach
-                                </select>
-                            </label>
-                        </div>
-                    </div>
                 </form>
             </div>
         </div>
@@ -198,9 +157,7 @@
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             const T = @json($checkoutText);
-            const DELIVERY_TYPE = { today: 'same_day', preorder: 'pre_order' };
             let pendingPayment = null;
-            let deliveryMethod = 'today';
             let shippingQuote = null;
 
             function adjustBottomPadding() {
@@ -264,10 +221,6 @@
                 document.getElementById('checkoutTotal').textContent = DonatBasket.format(total);
                 document.getElementById('checkoutPaymentTotal').textContent = 'IDR ' + total.toLocaleString('id-ID');
 
-                document.getElementById('deliveryToday').classList.toggle('is-selected', deliveryMethod === 'today');
-                document.getElementById('deliveryPreorder').classList.toggle('is-selected', deliveryMethod === 'preorder');
-                document.getElementById('deliverySchedule').hidden = deliveryMethod !== 'preorder';
-
                 adjustBottomPadding();
             }
 
@@ -285,22 +238,6 @@
                 } else if (e.target.closest('.checkout-item-remove')) {
                     DonatBasket.removeItem(slug);
                 }
-            });
-
-            document.querySelectorAll('.delivery-option').forEach(function (option) {
-                option.addEventListener('click', function (e) {
-                    if (e.target.closest('.delivery-schedule')) return;
-                    deliveryMethod = option.dataset.method;
-                    pendingPayment = null;
-                    render();
-
-                    if (deliveryMethod === 'preorder') {
-                        requestAnimationFrame(function () {
-                            document.getElementById('deliverySchedule')
-                                .scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                        });
-                    }
-                });
             });
 
             const addressInput = document.getElementById('addressSearch');
@@ -694,14 +631,8 @@
                     lng: formData.get('lng'),
                     address_area: formData.get('address_area'),
                     address_detail: formData.get('address_detail'),
-                    delivery_type: DELIVERY_TYPE[deliveryMethod],
                     items: items.map(function (item) { return { slug: item.slug, qty: item.qty }; }),
                 };
-
-                if (deliveryMethod === 'preorder') {
-                    payload.delivery_date = formData.get('delivery_date');
-                    payload.delivery_slot = formData.get('delivery_time');
-                }
 
                 return postJson('{{ route('checkout.store') }}', payload).then(function (order) {
                     return postJson('{{ route('checkout.snap-token') }}', { order_code: order.order_code })
@@ -720,9 +651,6 @@
 
             document.getElementById('checkoutPayBtn').addEventListener('click', function () {
                 const form = document.getElementById('checkoutForm');
-
-                const dateInput = form.querySelector('[name="delivery_date"]');
-                dateInput.required = (deliveryMethod === 'preorder');
 
                 if (!shippingQuote) {
                     addressInput.setCustomValidity(T.pickAddress);
@@ -770,9 +698,6 @@
                             email: formData.get('email'),
                             phone: formData.get('phone'),
                             address: fullAddress(formData),
-                            deliveryMethod: deliveryMethod,
-                            deliveryDate: formData.get('delivery_date'),
-                            deliveryTime: formData.get('delivery_time'),
                         };
 
                         function wait(ms) {

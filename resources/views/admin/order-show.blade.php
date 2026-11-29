@@ -53,24 +53,12 @@
                         <div class="order-summary-value">{{ $order['email'] }}</div>
                     </div>
                     <div>
-                        <span class="order-summary-label">{{ __('Delivery type') }}</span>
-                        <div class="order-summary-value">{{ __($order['delivery']) }}</div>
-                    </div>
-                    <div>
-                        <span class="order-summary-label">{{ __('Delivery date') }}</span>
-                        <div class="order-summary-value">{{ $order['delivery_date'] ?? '-' }}</div>
-                    </div>
-                    <div>
-                        <span class="order-summary-label">{{ __('Time slot') }}</span>
-                        <div class="order-summary-value">{{ $order['delivery_slot'] ?? '-' }}</div>
+                        <span class="order-summary-label">{{ __('Distance') }}</span>
+                        <div class="order-summary-value">{{ $order['distance_km'] !== null ? number_format($order['distance_km'], 1) . ' km' : '-' }}</div>
                     </div>
                     <div class="is-wide">
                         <span class="order-summary-label">{{ __('Address') }}</span>
                         <div class="order-summary-value">{{ $order['address'] }}</div>
-                    </div>
-                    <div class="is-wide">
-                        <span class="order-summary-label">{{ __('Distance') }}</span>
-                        <div class="order-summary-value">{{ $order['distance_km'] !== null ? number_format($order['distance_km'], 1) . ' km' : '-' }}</div>
                     </div>
                 </div>
             </div>

@@ -17,7 +17,6 @@
             'somethingWrong' => __('Something went wrong, please try again.'),
             'verifyingPayment' => __('Verifying your payment...'),
             'sameDay' => __('Same-Day'),
-            'scheduled' => __('Scheduled Order'),
             'paymentSuccess' => __('Payment Success'),
             'awaitingPayment' => __('Awaiting Payment'),
             'saving' => __('Saving...'),
