@@ -899,5 +899,13 @@
     "Processed in Midtrans": "Diproses di Midtrans",
     "Order rejected": "Pesanan ditolak",
     "Refunded directly via Midtrans": "Di-refund langsung lewat Midtrans",
-    "Picked up": "Sudah diambil"
+    "Picked up": "Sudah diambil",
+    "Transaction Detail": "Detail Transaksi",
+    "Transaction Info": "Info Transaksi",
+    "Midtrans ID": "ID Midtrans",
+    "Midtrans status": "Status Midtrans",
+    "Payment deadline": "Batas waktu bayar",
+    "Created at": "Dibuat pada",
+    "View order": "Lihat pesanan",
+    "← Back to transactions": "← Kembali ke transaksi"
 }

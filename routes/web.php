@@ -93,6 +93,7 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::get('/notifications', [OrderController::class, 'notifications'])->name('notifications');
 
     Route::get('/transactions', [TransactionController::class, 'index'])->name('transactions.index');
+    Route::get('/transactions/{transaction}', [TransactionController::class, 'show'])->whereNumber('transaction')->name('transactions.show');
 
     Route::get('/delivery-zones', [DeliveryZoneController::class, 'index'])->name('delivery-zone');
     Route::post('/delivery-zones', [DeliveryZoneController::class, 'store'])->name('delivery-zone.store');

@@ -872,5 +872,13 @@
     "Processed in Midtrans": "Processed in Midtrans",
     "Order rejected": "Order rejected",
     "Refunded directly via Midtrans": "Refunded directly via Midtrans",
-    "Picked up": "Picked up"
+    "Picked up": "Picked up",
+    "Transaction Detail": "Transaction Detail",
+    "Transaction Info": "Transaction Info",
+    "Midtrans ID": "Midtrans ID",
+    "Midtrans status": "Midtrans status",
+    "Payment deadline": "Payment deadline",
+    "Created at": "Created at",
+    "View order": "View order",
+    "← Back to transactions": "← Back to transactions"
 }

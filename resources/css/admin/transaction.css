@@ -99,7 +99,7 @@
 
 /* ===== Transaction table ===== */
 .admin-table.trx-table {
-    min-width: 960px;
+    min-width: 1100px;
 }
 
 /* Override the product-table column widths from produk.css (col 2 / col 4) */
@@ -157,4 +157,20 @@
 
 .trx-status-failed {
     background: var(--primary);
+}
+
+.trx-status-cancelled {
+    background: #8c817d;
+}
+
+.trx-status-refunded {
+    background: #1d6fa5;
+}
+
+/* ===== Transaction detail page ===== */
+.order-detail-card .trx-detail-btn {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    margin-top: 16px;
 }

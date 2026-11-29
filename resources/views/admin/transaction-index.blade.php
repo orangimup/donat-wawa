@@ -118,6 +118,7 @@
                     <tr>
                         <th>{{ __('No.') }}</th>
                         <th class="trx-col-id">{{ __('Transaction ID') }}</th>
+                        <th class="trx-col-id">{{ __('Order ID') }}</th>
                         <th>{{ __('Date & Time') }}</th>
                         <th class="trx-col-customer">{{ __('Customer') }}</th>
                         <th>{{ __('Amount') }}</th>
@@ -131,6 +132,7 @@
                         <tr>
                             <td>{{ $loop->iteration + ($transactions->currentPage() - 1) * $transactions->perPage() }}</td>
                             <td class="trx-col-id">{{ $trx['code'] }}</td>
+                            <td class="trx-col-id">{{ $trx['order_code'] }}</td>
                             <td>
                                 <span class="trx-date">{{ $trx['date_label'] }}</span>
                                 <span class="trx-time">{{ $trx['time_label'] }}</span>
@@ -140,26 +142,26 @@
                             <td class="trx-method">{{ $trx['method'] }}</td>
                             <td>
                                 <span class="trx-status-pill trx-status-{{ $trx['status'] }}">
-                                    {{ __($statusLabels[$trx['status']]) }}
+                                    {{ __($statusLabels[$trx['status']] ?? ucfirst((string) $trx['status'])) }}
                                 </span>
                             </td>
                             <td>
                                 <div class="admin-table-actions">
-                                    <button type="button" class="admin-icon-btn"
-                                        aria-label="{{ __('View transaction :p1', ['p1' => $trx['code']]) }}">
+                                    <a href="{{ $trx['url'] }}" class="admin-icon-btn"
+                                        aria-label="{{ __('View transaction :p1', ['p1' => $trx['code']]) }}" title="{{ __('View details') }}">
                                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
                                             stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
                                             stroke-linejoin="round">
                                             <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"></path>
                                             <circle cx="12" cy="12" r="3"></circle>
                                         </svg>
-                                    </button>
+                                    </a>
                                 </div>
                             </td>
                         </tr>
                     @empty
                         <tr class="admin-empty-row">
-                            <td colspan="8">{{ __('No transactions found.') }}</td>
+                            <td colspan="9">{{ __('No transactions found.') }}</td>
                         </tr>
                     @endforelse
                 </tbody>

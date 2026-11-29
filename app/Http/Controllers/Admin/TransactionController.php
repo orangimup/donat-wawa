@@ -83,13 +83,59 @@ class TransactionController extends Controller
         ]);
     }
 
+    public function show(int $transaction): View
+    {
+        $trx = Transaction::with(['order.items.menuItem', 'order.refund'])->findOrFail($transaction);
+        $order = $trx->order;
+        $refund = $order->refund;
+        $tz = Order::TIMEZONE;
+        $format = fn ($date) => $date?->copy()->timezone($tz)->translatedFormat('d F Y, H:i:s') . ' WIB';
+
+        return view('admin.transaction-show', [
+            'trx' => [
+                'id' => $trx->id,
+                'code' => $trx->displayCode(),
+                'status' => $trx->status,
+                'method' => $trx->metode_pembayaran ?? '-',
+                'created_label' => $format($trx->created_at),
+                'deadline_label' => $trx->batas_waktu_bayar ? $format($trx->batas_waktu_bayar) : null,
+                'paid_label' => $trx->waktu_bayar ? $format($trx->waktu_bayar) : null,
+                'order' => [
+                    'id' => $order->id,
+                    'code' => '#' . $order->id_pesanan,
+                    'customer' => $order->customer_name,
+                    'email' => $order->customer_email,
+                    'phone' => $order->customer_phone,
+                    'subtotal' => $order->subtotal,
+                    'shipping_fee' => $order->shipping_fee,
+                    'total' => $order->total,
+                    'items' => $order->items->map(fn ($line) => [
+                        'name' => $line->name,
+                        'image' => $line->menuItem?->image_url ?? asset('assets/images/donat.png'),
+                        'price' => $line->price,
+                        'qty' => $line->quantity,
+                        'line_total' => $line->price * $line->quantity,
+                    ]),
+                ],
+                'refund' => $refund ? [
+                    'id' => $refund->id,
+                    'status' => $refund->status,
+                    'amount' => $refund->jumlah_refund,
+                ] : null,
+            ],
+            'statusLabels' => self::STATUS_LABELS,
+        ]);
+    }
+
     private function present(Transaction $trx): array
     {
         $at = ($trx->waktu_bayar ?? $trx->created_at)->clone()->timezone(Order::TIMEZONE);
 
         return [
             'id' => $trx->id,
+            'url' => route('admin.transactions.show', $trx->id),
             'code' => $trx->displayCode(),
+            'order_code' => '#' . $trx->id_pesanan,
             'customer' => $trx->order->customer_name,
             'amount' => $trx->order->total,
             'method' => $trx->metode_pembayaran ?? '-',
