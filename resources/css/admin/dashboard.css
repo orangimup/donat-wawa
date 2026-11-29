@@ -11,7 +11,7 @@
     min-height: 200px;
     padding: 24px 24px 22px;
     border-radius: 32px;
-    background: #fdfaf7;
+    background: #fff;
     box-shadow: var(--shadow-card);
     color: var(--tertiary);
 }
@@ -79,7 +79,6 @@
     color: #fff;
 }
 
-/* Featured card (Daily Orders) */
 .dash-stat-card.is-featured {
     background: var(--primary);
     color: #fff;
@@ -98,9 +97,8 @@
     background: rgba(255, 255, 255, 0.22);
 }
 
-/* ===== Generic dashboard card ===== */
 .dash-card {
-    background: #fffbfa;
+    background: #fff;
     border: 1px solid #f3e3e1;
     border-radius: 32px;
     box-shadow: 0 6px 20px rgba(46, 12, 14, 0.04);
@@ -120,8 +118,9 @@
     min-width: 0;
 }
 
-/* ===== Daily order count chart ===== */
 .dash-chart-card {
+    display: flex;
+    flex-direction: column;
     padding: 34px 34px 26px;
     min-width: 0;
 }
@@ -184,15 +183,18 @@
 }
 
 .dash-chart {
-    display: flex;
-    gap: 14px;
+    display: grid;
+    flex: 1;
+    grid-template-columns: 30px minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    column-gap: 14px;
 }
 
 .dash-axis {
     position: relative;
-    flex-shrink: 0;
-    width: 30px;
-    height: 176px;
+    grid-column: 1;
+    grid-row: 1;
+    min-height: 176px;
     margin-top: 34px;
 }
 
@@ -206,15 +208,16 @@
 }
 
 .dash-plot {
-    flex: 1;
-    min-width: 0;
+    display: contents;
 }
 
 .dash-bars {
     display: flex;
+    grid-column: 2;
+    grid-row: 1;
     align-items: flex-end;
     justify-content: space-around;
-    height: 176px;
+    min-height: 176px;
     margin-top: 34px;
 }
 
@@ -276,6 +279,8 @@
 
 .dash-labels {
     display: flex;
+    grid-column: 2;
+    grid-row: 2;
     justify-content: space-around;
     padding: 12px 0 14px;
     border-bottom: 1px solid #e9dcda;
@@ -291,7 +296,6 @@
     white-space: nowrap;
 }
 
-/* Tabs on the left, month picker in the right corner */
 .dash-chart-controls {
     display: flex;
     align-items: center;
@@ -345,11 +349,10 @@
     cursor: not-allowed;
 }
 
-/* Many bars (days of a month, 12 months): slimmer bars */
 .dash-chart.is-dense .dash-bars,
 .dash-chart.is-dense .dash-labels {
     justify-content: space-between;
-    gap: 4px;
+    gap: 2px;
 }
 
 .dash-chart.is-dense .dash-bar-col {
@@ -360,7 +363,7 @@
 
 .dash-chart.is-dense .dash-bar {
     width: 100%;
-    max-width: 16px;
+    max-width: 24px;
     min-height: 6px;
 }
 
@@ -371,7 +374,6 @@
     font-size: 10px;
 }
 
-/* ===== Revenue trend ===== */
 .dash-trend-card {
     padding: 22px 24px 24px;
 }
@@ -406,7 +408,7 @@
 }
 
 .dash-trend-chart {
-    height: 128px;
+    height: 140px;
     overflow: hidden;
     border-radius: 28px;
     background: linear-gradient(180deg, #f1e9e7 0%, #faf6f5 100%);
@@ -426,32 +428,90 @@
     vector-effect: non-scaling-stroke;
 }
 
-.dash-trend-amount {
-    display: flex;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: 4px 8px;
-    margin-bottom: 12px;
+.dash-trend-split {
+    margin-bottom: 14px;
 }
 
-.dash-trend-amount strong {
-    font-family: var(--font-headline);
-    font-size: 24px;
+.dash-trend-split-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-family: var(--font-label);
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.dash-trend-split-top strong {
+    margin-left: 4px;
     font-weight: 700;
-    line-height: 1.1;
     color: var(--text-dark);
 }
 
-.dash-trend-amount span {
-    font-size: 12px;
-    color: var(--text-muted);
+.dash-trend-split-top .is-refund {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.dash-trend-split-top .is-refund i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #e3a03a;
+}
+
+.dash-trend-split-top .is-refund strong {
+    margin-left: 0;
+    color: #9a5b0a;
+}
+
+.dash-trend-split-bar {
+    display: flex;
+    gap: 3px;
+    height: 10px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #efe9e7;
+}
+
+.dash-trend-split-bar i {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+}
+
+.dash-trend-split-bar .is-net {
+    background: var(--primary);
+}
+
+.dash-trend-split-bar .is-refund {
+    background: #e3a03a;
+}
+
+.dash-trend-line.is-refund {
+    stroke: #e3a03a;
+    stroke-width: 2.5;
+}
+
+.dash-trend-dot.is-refund {
+    width: 10px;
+    height: 10px;
+    border-color: #e3a03a;
+}
+
+.dash-trend-dot.is-refund.is-current {
+    width: 12px;
+    height: 12px;
+    background: #e3a03a;
+    box-shadow: 0 0 0 4px rgba(227, 160, 58, 0.25);
 }
 
 .dash-trend-plot {
     position: relative;
 }
 
-/* Dots sit on top of the curve (outside the clipped chart so edge dots are not cut off) */
 .dash-trend-dots {
     position: absolute;
     inset: 0;
@@ -497,8 +557,31 @@
     white-space: nowrap;
 }
 
+.dash-trend-tip-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 18px;
+}
+
+.dash-trend-tip-row em {
+    font-style: normal;
+    font-weight: 500;
+    opacity: 0.8;
+}
+
+.dash-trend-tip-row b {
+    font-weight: 600;
+}
+
+.dash-trend-tip-row.is-net {
+    margin-top: 3px;
+    padding-top: 3px;
+    border-top: 1px solid rgba(255, 255, 255, 0.3);
+}
+
 .dash-trend-tip small {
     display: block;
+    margin-bottom: 2px;
     font-size: 10.5px;
     font-weight: 500;
     opacity: 0.8;
@@ -523,6 +606,12 @@
 .dash-trend-dot:hover .dash-trend-tip,
 .dash-trend-dot:focus-visible .dash-trend-tip {
     display: block;
+}
+
+/* Lift the hovered dot (and its tooltip) above sibling dots, e.g. the refund dot. */
+.dash-trend-dot:hover,
+.dash-trend-dot:focus-visible {
+    z-index: 10;
 }
 
 .dash-trend-months {
@@ -577,7 +666,6 @@
     color: var(--text-muted);
 }
 
-/* ===== Top product ===== */
 .dash-top-card {
     padding: 24px 24px 24px;
 }
@@ -631,7 +719,6 @@
     color: var(--text-dark);
 }
 
-/* ===== Latest orders ===== */
 .dash-orders-card {
     padding: 32px 32px 26px;
     border-radius: 44px;
@@ -672,7 +759,6 @@
     color: var(--primary);
 }
 
-/* Override the product-table column widths from produk.css (col 2 / col 4) */
 .admin-table.dash-table td.dash-col-id,
 .admin-table.dash-table th.dash-col-id {
     width: auto;
@@ -727,7 +813,6 @@
     background: var(--primary);
 }
 
-/* ===== Responsive ===== */
 @media (max-width: 1100px) {
     .dash-stats {
         grid-template-columns: repeat(2, minmax(0, 1fr));

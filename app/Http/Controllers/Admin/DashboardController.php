@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\MenuItem;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\Refund;
 use App\Models\Transaction;
 use Illuminate\View\View;
 
@@ -13,10 +14,8 @@ class DashboardController extends Controller
 {
     private const LOW_STOCK_THRESHOLD = 10;
 
-    /** How many months the Revenue Trend card shows. */
     private const TREND_MONTHS = 6;
 
-    /** How far back the monthly recap can be shifted. */
     private const HISTORY_MONTHS = 12;
 
     private const STATUS_LABELS = [
@@ -40,18 +39,16 @@ class DashboardController extends Controller
         $now = now($tz);
         $historyStart = $now->copy()->startOfMonth()->subMonthsNoOverflow(self::HISTORY_MONTHS - 1);
 
-        // Orders that count = everything except rejected (rejected also covers unpaid / expired ones).
-        // Rows are grouped in PHP with the Jakarta timezone so the result is the same on MySQL and SQLite.
+        
         $orderTimes = Order::query()
             ->where('status', '!=', Order::STATUS_REJECTED)
             ->where('created_at', '>=', $historyStart->copy()->utc())
             ->get(['id', 'created_at'])
             ->map(fn (Order $order) => $order->created_at->copy()->timezone($tz));
 
-        // Revenue = settled payments only (refunded money is not revenue), by payment time.
         $payments = Transaction::query()
             ->join('orders', 'orders.id_pesanan', '=', 'transactions.id_pesanan')
-            ->where('transactions.status', Transaction::STATUS_SETTLED)
+            ->whereIn('transactions.status', [Transaction::STATUS_SETTLED, Transaction::STATUS_REFUNDED])
             ->where('transactions.waktu_bayar', '>=', $historyStart->copy()->utc())
             ->get(['transactions.waktu_bayar', 'orders.total'])
             ->map(fn (Transaction $trx) => [
@@ -59,9 +56,19 @@ class DashboardController extends Controller
                 'amount' => (int) $trx->total,
             ]);
 
+        $refunds = Refund::query()
+            ->where('status', Refund::STATUS_REFUNDED)
+            ->where('tgl_diproses', '>=', $historyStart->copy()->utc())
+            ->get(['tgl_diproses', 'jumlah_refund'])
+            ->map(fn (Refund $refund) => [
+                'at' => $refund->tgl_diproses->copy()->timezone($tz),
+                'amount' => (int) $refund->jumlah_refund,
+            ]);
+
         $ordersByDay = $orderTimes->countBy(fn ($time) => $time->format('Y-m-d'));
         $ordersByMonth = $orderTimes->countBy(fn ($time) => $time->format('Y-m'));
-        $revenueByMonth = $payments->groupBy(fn ($p) => $p['at']->format('Y-m'))->map(fn ($g) => (int) $g->sum('amount'));
+        $grossByMonth = $payments->groupBy(fn ($p) => $p['at']->format('Y-m'))->map(fn ($g) => (int) $g->sum('amount'));
+        $refundByMonth = $refunds->groupBy(fn ($r) => $r['at']->format('Y-m'))->map(fn ($g) => (int) $g->sum('amount'));
 
         $todayKey = $now->format('Y-m-d');
         $yesterdayKey = $now->copy()->subDay()->format('Y-m-d');
@@ -108,10 +115,9 @@ class DashboardController extends Controller
             ],
         ];
 
-        // ---- Chart data. The month picker chooses the month; the tabs choose the granularity:
-        //      daily   = one bar per day of that month
-        //      weekly  = one bar per week of that month (days 1-7, 8-14, ...)
-        //      monthly = one bar per month over the last 12 months (the chosen month is highlighted)
+        
+
+        
         $firstTimestamp = $orderTimes->map(fn ($time) => $time->timestamp)->min();
         $firstMonth = $firstTimestamp
             ? \Illuminate\Support\Carbon::createFromTimestamp($firstTimestamp, $tz)->startOfMonth()
@@ -162,33 +168,50 @@ class DashboardController extends Controller
         $chart = [
             'months' => $months,
             'overview' => $overview,
+            'today' => ['key' => $now->format('Y-m'), 'day' => (int) $now->format('j')],
         ];
 
-        // ---- Revenue trend: last N months, with real amounts ----
         $trendMonths = [];
-        $trendValues = [];
+        $grossValues = [];
+        $refundValues = [];
+        $netValues = [];
         for ($back = self::TREND_MONTHS - 1; $back >= 0; $back--) {
             $month = $now->copy()->startOfMonth()->subMonthsNoOverflow($back);
+            $key = $month->format('Y-m');
+            $gross = (int) ($grossByMonth[$key] ?? 0);
+            $refund = (int) ($refundByMonth[$key] ?? 0);
+
             $trendMonths[] = $month;
-            $trendValues[] = (int) ($revenueByMonth[$month->format('Y-m')] ?? 0);
+            $grossValues[] = $gross;
+            $refundValues[] = $refund;
+            $netValues[] = $gross - $refund;
         }
 
-        $trend = $this->trendGeometry($trendValues);
+        $trend = $this->trendGeometry($netValues, $refundValues);
         $lastIndex = self::TREND_MONTHS - 1;
 
         $trend['points'] = array_map(
             fn (array $point, int $i) => $point + [
                 'month' => $trendMonths[$i]->translatedFormat('M'),
                 'period' => $trendMonths[$i]->translatedFormat('F Y'),
-                'amount_label' => $this->rupiah($trendValues[$i]),
-                'compact' => $this->compactRupiah($trendValues[$i]),
+                'amount_label' => $this->rupiah($netValues[$i]),
+                'gross_label' => $this->rupiah($grossValues[$i]),
+                'refund_label' => $this->rupiah($refundValues[$i]),
+                'compact' => $this->compactRupiah($netValues[$i]),
                 'current' => $i === $lastIndex,
             ],
             $trend['points'],
             array_keys($trend['points'])
         );
-        $trend['total_label'] = $this->rupiah($trendValues[$lastIndex]);
-        $trend['change'] = $this->change($trendValues[$lastIndex], $trendValues[$lastIndex - 1], 1);
+        $trend['gross_compact'] = 'Rp ' . $this->compactRupiah($grossValues[$lastIndex]);
+        $trend['refund_compact'] = '- Rp ' . $this->compactRupiah($refundValues[$lastIndex]);
+
+        $refundShare = $grossValues[$lastIndex] > 0
+            ? min(100, round($refundValues[$lastIndex] / $grossValues[$lastIndex] * 100, 1))
+            : 0;
+        $trend['refund_share'] = $refundShare;
+        $trend['net_share'] = $grossValues[$lastIndex] > 0 ? round(100 - $refundShare, 1) : 0;
+        $trend['change'] = $this->change($netValues[$lastIndex], $netValues[$lastIndex - 1], 1);
 
         return view('admin.dashboard', [
             'stats' => $stats,
@@ -200,7 +223,6 @@ class DashboardController extends Controller
         ]);
     }
 
-    /** Percentage change as "+12%" / "-3.5%", or null when there is nothing to compare with. */
     private function change(int|float $current, int|float $previous, int $decimals = 0): ?string
     {
         if ($previous <= 0) {
@@ -214,12 +236,15 @@ class DashboardController extends Controller
 
     private function rupiah(int $amount): string
     {
-        return 'Rp ' . number_format($amount, 0, ',', '.');
+        return ($amount < 0 ? '-' : '') . 'Rp ' . number_format(abs($amount), 0, ',', '.');
     }
 
-    /** Short amount for chart labels: 1,2 jt / 250 rb (id) or 1.2M / 250K (en). */
     private function compactRupiah(int $amount): string
     {
+        if ($amount < 0) {
+            return '-' . $this->compactRupiah(-$amount);
+        }
+
         $id = app()->getLocale() === 'id';
         $point = $id ? ',' : '.';
         $trim = fn (float $n) => rtrim(rtrim(number_format($n, 1, $point, ''), '0'), $point);
@@ -232,44 +257,59 @@ class DashboardController extends Controller
         };
     }
 
-    /**
-     * SVG paths for the trend line plus each point's position in percent,
-     * so the dots on the card line up exactly with the curve.
-     */
-    private function trendGeometry(array $values): array
+    private function trendGeometry(array $net, array $refund): array
     {
-        $count = count($values);
-        $min = min($values);
-        $max = max($values);
-        $range = max($max - $min, 1);
+        $count = count($net);
+        $min = min(0, min($net));
+        $range = max(max(max($net), max($refund)) - $min, 1);
 
-        $points = [];
-        foreach ($values as $i => $value) {
-            $points[] = [
-                round($i * 300 / ($count - 1), 2),
-                round(88 - (($value - $min) / $range) * 66, 2),
-            ];
-        }
+        $project = function (array $values) use ($count, $min, $range): array {
+            $points = [];
+            foreach ($values as $i => $value) {
+                $points[] = [
+                    round($i * 300 / ($count - 1), 2),
+                    round(88 - (($value - $min) / $range) * 66, 2),
+                ];
+            }
 
-        $line = "M {$points[0][0]} {$points[0][1]}";
-        for ($i = 1; $i < $count; $i++) {
-            [$x0, $y0] = $points[$i - 1];
-            [$x1, $y1] = $points[$i];
-            $mid = round(($x0 + $x1) / 2, 2);
-            $line .= " C {$mid} {$y0}, {$mid} {$y1}, {$x1} {$y1}";
-        }
+            return $points;
+        };
+
+        $netPoints = $project($net);
+        $refundPoints = $project($refund);
+        $netLine = $this->curve($netPoints);
 
         return [
-            'line' => $line,
-            'area' => $line . ' L 300 100 L 0 100 Z',
+            'line' => $netLine,
+            'area' => $netLine . ' L 300 100 L 0 100 Z',
+            'refund_line' => max($refund) > 0 ? $this->curve($refundPoints) : null,
             'points' => array_map(
-                fn (array $p) => ['x' => round($p[0] / 3, 2), 'y' => $p[1]],
-                $points
+                fn (array $p, array $r, int $i) => [
+                    'x' => round($p[0] / 3, 2),
+                    'y' => $p[1],
+                    'refund_y' => $r[1],
+                    'has_refund' => $refund[$i] > 0,
+                ],
+                $netPoints,
+                $refundPoints,
+                array_keys($netPoints)
             ),
         ];
     }
 
-    /** Best-selling product by quantity (all non-rejected orders), or null when nothing has sold yet. */
+    private function curve(array $points): string
+    {
+        $path = "M {$points[0][0]} {$points[0][1]}";
+        for ($i = 1; $i < count($points); $i++) {
+            [$x0, $y0] = $points[$i - 1];
+            [$x1, $y1] = $points[$i];
+            $mid = round(($x0 + $x1) / 2, 2);
+            $path .= " C {$mid} {$y0}, {$mid} {$y1}, {$x1} {$y1}";
+        }
+
+        return $path;
+    }
+
     private function topProduct(): ?array
     {
         $row = OrderItem::query()

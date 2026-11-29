@@ -69,7 +69,6 @@
     </div>
 
     <div class="dash-grid">
-        {{-- Daily order count --}}
         <div class="dash-card dash-chart-card">
             <div class="dash-chart-head">
                 <h2 class="dash-chart-title">
@@ -120,7 +119,6 @@
         </div>
 
         <div class="dash-side">
-            {{-- Revenue trend --}}
             <div class="dash-card dash-trend-card">
                 <div class="dash-side-head">
                     <h2 class="dash-side-title">
@@ -136,9 +134,19 @@
                     @endif
                 </div>
 
-                <div class="dash-trend-amount">
-                    <strong>{{ $trend['total_label'] }}</strong>
-                    <span>{{ __('this month') }}</span>
+                <div class="dash-trend-split">
+                    <div class="dash-trend-split-top">
+                        <span>{{ __('Gross') }} <strong>{{ $trend['gross_compact'] }}</strong></span>
+                        <span class="is-refund"><i></i>{{ __('Refunds') }} <strong>{{ $trend['refund_compact'] }}</strong></span>
+                    </div>
+                    <div class="dash-trend-split-bar" title="{{ __('Refunds') }} {{ $trend['refund_share'] }}%">
+                        @if ($trend['net_share'] > 0)
+                            <i class="is-net" style="width: {{ $trend['net_share'] }}%;"></i>
+                        @endif
+                        @if ($trend['refund_share'] > 0)
+                            <i class="is-refund" style="width: {{ $trend['refund_share'] }}%;"></i>
+                        @endif
+                    </div>
                 </div>
 
                 <div class="dash-trend-plot">
@@ -152,6 +160,9 @@
                                 </linearGradient>
                             </defs>
                             <path d="{{ $trend['area'] }}" fill="url(#dashTrendFill)"></path>
+                            @if ($trend['refund_line'])
+                                <path d="{{ $trend['refund_line'] }}" class="dash-trend-line is-refund"></path>
+                            @endif
                             <path d="{{ $trend['line'] }}" class="dash-trend-line"></path>
                         </svg>
                     </div>
@@ -161,12 +172,25 @@
                             <button type="button"
                                 class="dash-trend-dot {{ $point['current'] ? 'is-current' : '' }} {{ $loop->first ? 'is-first' : '' }} {{ $loop->last ? 'is-last' : '' }} {{ $point['y'] < 50 ? 'tip-below' : '' }}"
                                 style="left: {{ $point['x'] }}%; top: {{ $point['y'] }}%;"
-                                aria-label="{{ $point['period'] }}: {{ $point['amount_label'] }}">
+                                aria-label="{{ $point['period'] }}: {{ __('Gross') }} {{ $point['gross_label'] }}, {{ __('Refunds') }} {{ $point['refund_label'] }}, {{ __('Net') }} {{ $point['amount_label'] }}">
                                 <span class="dash-trend-tip">
                                     <small>{{ $point['period'] }}</small>
-                                    {{ $point['amount_label'] }}
+                                    <span class="dash-trend-tip-row"><em>{{ __('Gross') }}</em><b>{{ $point['gross_label'] }}</b></span>
+                                    <span class="dash-trend-tip-row"><em>{{ __('Refunds') }}</em><b>-{{ $point['refund_label'] }}</b></span>
+                                    <span class="dash-trend-tip-row is-net"><em>{{ __('Net') }}</em><b>{{ $point['amount_label'] }}</b></span>
                                 </span>
                             </button>
+                            @if ($point['has_refund'])
+                                <button type="button"
+                                    class="dash-trend-dot is-refund {{ $point['current'] ? 'is-current' : '' }} {{ $loop->first ? 'is-first' : '' }} {{ $loop->last ? 'is-last' : '' }}"
+                                    style="left: {{ $point['x'] }}%; top: {{ $point['refund_y'] }}%;"
+                                    aria-label="{{ $point['period'] }}: {{ __('Refunds') }} {{ $point['refund_label'] }}">
+                                    <span class="dash-trend-tip">
+                                        <small>{{ $point['period'] }}</small>
+                                        <span class="dash-trend-tip-row"><em>{{ __('Refunds') }}</em><b>-{{ $point['refund_label'] }}</b></span>
+                                    </span>
+                                </button>
+                            @endif
                         @endforeach
                     </div>
                 </div>
@@ -182,7 +206,6 @@
                 </div>
             </div>
 
-            {{-- Top product --}}
             <div class="dash-card dash-top-card">
                 <h2 class="dash-side-title">{{ __('Top Product') }}</h2>
                 @if ($topProduct)
@@ -204,7 +227,6 @@
         </div>
     </div>
 
-    {{-- Latest orders --}}
     <div class="dash-card dash-orders-card">
         <div class="dash-orders-head">
             <h2>{{ __('Latest Orders') }}</h2>
@@ -253,7 +275,6 @@
 
 @push('scripts')
     <script>
-        /* Order chart. The month picker chooses the month, the tabs choose Daily / Weekly / Monthly. */
         (function () {
             const DATA = @json($chart);
             const ORDERS_TEXT = @json(__(':count orders'));
@@ -269,7 +290,6 @@
 
             const state = { range: 'daily', month: DATA.months.length - 1 };
 
-            /* Axis with 4 steps, rounded up to a "nice" step size */
             function niceAxis(max) {
                 const steps = [1, 2, 3, 4, 5, 10, 15, 20, 25, 30, 40, 50, 75, 100, 150, 200, 250, 300, 400, 500, 1000];
                 const raw = Math.max(max, 1) / 4;
@@ -277,7 +297,6 @@
                 return { step: step, max: step * 4 };
             }
 
-            /* Returns the data set to draw and which bar to highlight by default */
             function currentView() {
                 const month = DATA.months[state.month];
 
@@ -286,8 +305,16 @@
                 }
 
                 const set = month[state.range];
-                const maxValue = Math.max.apply(null, set.values);
-                return { set: set, highlight: maxValue > 0 ? set.values.indexOf(maxValue) : -1 };
+
+                // Highlight today's bar (or this week) only when viewing the current month.
+                let highlight = -1;
+                if (month.key === DATA.today.key) {
+                    highlight = state.range === 'weekly'
+                        ? Math.floor((DATA.today.day - 1) / 7)
+                        : DATA.today.day - 1;
+                }
+
+                return { set: set, highlight: highlight };
             }
 
             function render() {
@@ -338,13 +365,11 @@
 
                     const label = document.createElement('span');
                     label.textContent = set.labels[index];
-                    /* 28-31 day labels: on phones only show 1, 5, 10, 15 ... */
                     if (set.values.length > 12 && index !== 0 && (index + 1) % 5 !== 0) {
                         label.className = 'is-minor';
                     }
                     labelsEl.appendChild(label);
 
-                    /* animate from 0 to the real height */
                     requestAnimationFrame(function () {
                         requestAnimationFrame(function () {
                             bar.style.height = (value / axis.max * 100) + '%';
@@ -352,7 +377,6 @@
                     });
                 });
 
-                /* Keep the highlighted bar when the pointer leaves the chart */
                 barsEl.onmouseleave = function () {
                     barsEl.querySelectorAll('.dash-bar').forEach(function (b, i) {
                         b.classList.toggle('is-active', i === highlight);

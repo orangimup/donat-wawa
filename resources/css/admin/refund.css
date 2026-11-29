@@ -11,7 +11,7 @@
     min-height: 200px;
     padding: 24px 26px 26px;
     border-radius: 32px;
-    background: #fdfaf7;
+    background: #fff;
     box-shadow: var(--shadow-card);
     color: var(--tertiary);
 }
