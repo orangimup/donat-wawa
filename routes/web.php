@@ -77,6 +77,8 @@ Route::middleware('auth')->group(function () {
 Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::post('/report', [ReportController::class, 'download'])->name('report.download');
+    Route::post('/report/transactions', [ReportController::class, 'transactions'])->name('report.transactions');
+    Route::post('/report/refunds', [ReportController::class, 'refunds'])->name('report.refunds');
 
     Route::get('/menu-items', [MenuItemController::class, 'index'])->name('menu-items.index');
     Route::post('/menu-items', [MenuItemController::class, 'store'])->name('menu-items.store');

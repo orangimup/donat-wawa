@@ -25,6 +25,22 @@
             <h1>{{ __('Transaction Management') }}</h1>
             <p>{{ __('Monitor and manage Midtrans payment gateways.') }}</p>
         </div>
+        <div class="admin-header-actions">
+            <iframe name="report-dl" style="display:none"></iframe>
+            <form method="POST" action="{{ route('admin.report.transactions') }}" target="_blank" style="display:inline"
+                onsubmit="var f=document.createElement('form');f.method='POST';f.action=this.action;f.target='report-dl';f.innerHTML='<input type=hidden name=_token value={{ csrf_token() }}><input type=hidden name=unduh value=1>';document.body.appendChild(f);f.submit();f.remove();">
+                @csrf
+                <button type="submit" class="admin-btn admin-btn-light">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 3v12"></path>
+                        <path d="m7 11 5 5 5-5"></path>
+                        <path d="M5 21h14"></path>
+                    </svg>
+                    {{ __('Download Report') }}
+                </button>
+            </form>
+        </div>
     </div>
 
     <div class="trx-stats">
