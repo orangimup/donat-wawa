@@ -22,64 +22,102 @@
         </div>
     </section>
 
-    <section class="section">
-        <div class="container-ww about-location-grid">
+    <section class="section about-location-section">
+        <div class="container-ww">
             <div class="location-card">
-                <h2>{{ __('Location Details') }}</h2>
+                <div class="location-info">
+                    <h2>{{ __('Location Details') }}</h2>
 
-                <div class="location-item">
-                    <span class="location-icon">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                            stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
-                            <circle cx="12" cy="10" r="3"></circle>
-                        </svg>
-                    </span>
-                    <div>
-                        <p class="location-label">{{ __('Full Address') }}</p>
-                        <p class="location-value">Jl. Pahlawan No. 339, Balearjosari, Malang</p>
+                    <div class="location-list">
+                        <div class="location-item">
+                            <span class="location-icon">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                                    stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
+                                    <circle cx="12" cy="10" r="3"></circle>
+                                </svg>
+                            </span>
+                            <div>
+                                <p class="location-label">{{ __('Full Address') }}</p>
+                                <p class="location-value">Jl. Pahlawan No. 339, Balearjosari, Malang</p>
+                            </div>
+                        </div>
+
+                        <div class="location-item">
+                            <span class="location-icon">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                                    stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="9"></circle>
+                                    <path d="M12 7v5l3 3"></path>
+                                </svg>
+                            </span>
+                            <div>
+                                <p class="location-label">{{ __('Operating Hours') }}</p>
+                                <p class="location-value">{!! __('Open Daily: :open - :close WIB', ['open' => '<span data-store-hours="open">' . e($storeStatus['hours']['open'] ?? '09.00') . '</span>', 'close' => '<span data-store-hours="close">' . e($storeStatus['hours']['close'] ?? '21.00') . '</span>']) !!}</p>
+                            </div>
+                        </div>
+
+                        <div class="location-item">
+                            <span class="location-icon">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                                    stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M3 7h11v9H3z"></path>
+                                    <path d="M14 10h4l3 3v3h-7z"></path>
+                                    <circle cx="7" cy="18" r="1.8"></circle>
+                                    <circle cx="17" cy="18" r="1.8"></circle>
+                                </svg>
+                            </span>
+                            <div>
+                                <p class="location-label">{{ __('Delivery Area') }}</p>
+                                <p class="location-value">Kota Malang &amp; Singosari</p>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <div class="location-item">
-                    <span class="location-icon">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                            stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="12" r="9"></circle>
-                            <path d="M12 7v5l3 3"></path>
-                        </svg>
-                    </span>
-                    <div>
-                        <p class="location-label">{{ __('Operating Hours') }}</p>
-                        <p class="location-value">{!! __('Open Daily: :open - :close WIB', ['open' => '<span data-store-hours="open">' . e($storeStatus['hours']['open'] ?? '09.00') . '</span>', 'close' => '<span data-store-hours="close">' . e($storeStatus['hours']['close'] ?? '21.00') . '</span>']) !!}</p>
+                <div class="location-map">
+                    <div id="store-map" data-name="Donat Wawa Store"
+                        data-address="Jl. Pahlawan No. 339, Balearjosari, Kec. Blimbing, Kota Malang, Jawa Timur 65126"
+                        data-lat="-7.926559324446892" data-lng="112.65646351745289">
                     </div>
-                </div>
-
-                <div class="location-item">
-                    <span class="location-icon">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                            stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M3 7h11v9H3z"></path>
-                            <path d="M14 10h4l3 3v3h-7z"></path>
-                            <circle cx="7" cy="18" r="1.8"></circle>
-                            <circle cx="17" cy="18" r="1.8"></circle>
-                        </svg>
-                    </span>
-                    <div>
-                        <p class="location-label">{{ __('Delivery Area') }}</p>
-                        <p class="location-value">Kota Malang &amp; Singosari</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="location-map">
-                <div id="store-map" data-name="Donat Wawa Store"
-                    data-address="Jl. Pahlawan No. 339, Balearjosari, Kec. Blimbing, Kota Malang, Jawa Timur 65126"
-                    data-lat="-7.926559324446892" data-lng="112.65646351745289">
                 </div>
             </div>
         </div>
     </section>
+
+    <section class="section about-advantages-section">
+        <div class="container-ww">
+            <div class="section-heading">
+                <h2>{{ __('Why Donat Wawa?') }}</h2>
+                <p>{{ __('Three small reasons our customers keep coming back.') }}</p>
+            </div>
+
+            <div class="advantage-grid">
+                <div class="advantage-card">
+                    <span class="advantage-number" aria-hidden="true">01</span>
+                    <span class="advantage-icon"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3c-1 1.2-1 2.3 0 3.5S9 8.8 8 10"></path><path d="M12 3c-1 1.2-1 2.3 0 3.5S13 8.8 12 10"></path><path d="M16 3c-1 1.2-1 2.3 0 3.5S17 8.8 16 10"></path><path d="M4 13h16a0 0 0 0 1 0 0 8 8 0 0 1-8 7 8 8 0 0 1-8-7z"></path></svg></span>
+                    <h3>{{ __('Freshly Made Every Day') }}</h3>
+                    <p>{{ __('Our donuts are made fresh in the kitchen daily, so every bite is soft and still warm with flavor.') }}</p>
+                    <span class="advantage-tag">{{ __('Fresh Daily') }}</span>
+                </div>
+                <div class="advantage-card">
+                    <span class="advantage-number" aria-hidden="true">02</span>
+                    <span class="advantage-icon"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4 4 0 0 1-.6-7.95A5.5 5.5 0 0 1 17 8.5a4.75 4.75 0 0 1 .5 9.5z"></path><path d="M9 14.5h.01"></path><path d="M13 14.5h.01"></path></svg></span>
+                    <h3>{{ __('Soft Potato Dough') }}</h3>
+                    <p>{{ __('Our signature potato dough gives a fluffy, tender texture that stays soft longer.') }}</p>
+                    <span class="advantage-tag">{{ __('Signature Recipe') }}</span>
+                </div>
+                <div class="advantage-card">
+                    <span class="advantage-number" aria-hidden="true">03</span>
+                    <span class="advantage-icon"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3z"></path><path d="M14 10h4l3 3v3h-7z"></path><circle cx="7" cy="18" r="1.8"></circle><circle cx="17" cy="18" r="1.8"></circle></svg></span>
+                    <h3>{{ __('Delivered With Care') }}</h3>
+                    <p>{{ __('We deliver around Kota Malang and Singosari, and you can request a refund if something is not right.') }}</p>
+                    <span class="advantage-tag">Malang &amp; Singosari</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
 
     @php
         $hours = fn (string $key, string $fallback) => '<span data-store-hours="' . $key . '">' . e($storeStatus['hours'][$key] ?? $fallback) . '</span>';
