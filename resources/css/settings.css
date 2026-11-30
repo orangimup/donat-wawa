@@ -100,7 +100,7 @@ body.settings-page {
 .settings-error {
     color: #c0392b;
     font-size: 13px;
-    margin: -8px 0 12px 24px;
+    margin: 0 0 12px 4px;
 }
 
 .settings-card {
