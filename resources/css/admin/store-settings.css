@@ -1,6 +1,18 @@
+/* ===== Layout ===== */
+.store-layout {
+    width: 100%;
+}
+
+.store-main {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+}
+
+/* ===== Cards ===== */
 .store-card {
-    max-width: 640px;
-    margin-bottom: 18px;
+    padding: 24px 28px;
 }
 
 .store-card-row {
@@ -10,27 +22,51 @@
     gap: 20px;
 }
 
+.store-card-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    min-width: 0;
+}
+
+.store-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--tertiary);
+    color: #fff;
+    flex-shrink: 0;
+}
+
 .store-card h2 {
     margin: 0 0 4px;
     font-family: var(--font-label);
-    font-size: 16px;
+    font-size: 17px;
+    font-weight: 700;
     color: var(--text-dark);
 }
 
-.store-card p {
+.store-card-head p {
     margin: 0;
     font-size: 13.5px;
+    line-height: 1.5;
     color: var(--text-muted);
 }
 
+/* ===== Toggle ===== */
 .store-card .admin-toggle-switch {
-    width: 44px;
-    height: 26px;
+    width: 52px;
+    height: 30px;
 }
 
 .store-card .admin-toggle-switch::after {
-    width: 20px;
-    height: 20px;
+    top: 4px;
+    left: 4px;
+    width: 22px;
+    height: 22px;
 }
 
 .store-card .admin-toggle-switch.is-on {
@@ -38,49 +74,15 @@
 }
 
 .store-card .admin-toggle-switch.is-on::after {
-    left: 21px;
+    left: 26px;
 }
 
-.store-status {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-top: 16px;
-    padding-top: 14px;
-    border-top: 1px solid #efe7e3;
-    font-size: 13px;
-    color: var(--text-muted);
-}
-
-.store-pill {
-    display: inline-flex;
-    align-items: center;
-    padding: 5px 16px;
-    border-radius: 999px;
-    font-family: var(--font-label);
-    font-size: 12.5px;
-    font-weight: 600;
-    color: #fff;
-    white-space: nowrap;
-}
-
-.store-pill-open {
-    background: #2fa963;
-}
-
-.store-pill-off {
-    background: #b3261e;
-}
-
-.store-pill-hours {
-    background: #c98a12;
-}
-
+/* ===== Hours ===== */
 .store-hours {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 16px;
-    margin-top: 14px;
+    margin-top: 20px;
 }
 
 .store-field label {
@@ -95,19 +97,25 @@
 .store-field input[type='time'] {
     width: 100%;
     box-sizing: border-box;
-    padding: 11px 18px;
+    padding: 12px 20px;
     border: 1.5px solid transparent;
     border-radius: 999px;
     background: #f6f7f9;
     font-family: var(--font-body);
-    font-size: 14px;
+    font-size: 15px;
+    font-weight: 600;
     color: var(--text-dark);
     outline: none;
-    transition: border-color 0.15s ease;
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.store-field input[type='time']:hover {
+    background: #f1f2f5;
 }
 
 .store-field input[type='time']:focus {
     border-color: var(--primary);
+    background: #fff;
 }
 
 .store-field.has-error input[type='time'] {
@@ -122,18 +130,43 @@
     color: #b3261e;
 }
 
+/* ===== Info note ===== */
 .store-note {
-    margin-top: 14px !important;
-    font-size: 12.5px !important;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 20px;
+    padding: 14px 16px;
+    border-radius: 20px;
+    background: var(--secondary);
+    color: var(--tertiary);
 }
 
+.store-note svg {
+    flex-shrink: 0;
+    margin-top: 1px;
+    color: var(--tertiary-tint);
+}
+
+.store-note p {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--tertiary);
+}
+
+/* ===== Save ===== */
 .store-actions {
-    max-width: 640px;
     display: flex;
     justify-content: flex-end;
 }
 
+/* ===== Responsive ===== */
 @media (max-width: 560px) {
+    .store-card {
+        padding: 20px;
+    }
+
     .store-card-row {
         align-items: flex-start;
     }

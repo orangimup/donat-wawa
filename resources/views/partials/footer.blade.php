@@ -16,9 +16,10 @@
                 <a href="#">WhatsApp</a>
             </div>
             <div class="footer-col">
-                <h4>{{ mb_strtoupper(__('Legal')) }}</h4>
-                <a href="#">{{ __('Terms of Service') }}</a>
-                <a href="#">{{ __('Privacy Policy') }}</a>
+                <h4>{{ mb_strtoupper(__('Navigation')) }}</h4>
+                <a href="{{ url('/') }}">{{ __('Home') }}</a>
+                <a href="{{ url('/menu') }}">{{ __('Menu') }}</a>
+                <a href="{{ url('/about') }}">{{ __('About') }}</a>
             </div>
         </div>
         <div class="footer-bottom">&copy; {{ date('Y') }} Donat Wawa. {{ __('All rights reserved.') }}</div>

@@ -55,16 +55,20 @@
                     </div>
                 </div>
 
-                <div class="location-actions">
-                    <a href="#" class="btn-contact btn-contact-solid">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                <div class="location-item">
+                    <span class="location-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
                             stroke-linecap="round" stroke-linejoin="round">
-                            <path
-                                d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 8.4 8.4 0 0 1-4-1L3 20l1-4.5a8.4 8.4 0 0 1-1-4A8.5 8.5 0 0 1 11.5 3h.5a8.5 8.5 0 0 1 9 8.5Z">
-                            </path>
+                            <path d="M3 7h11v9H3z"></path>
+                            <path d="M14 10h4l3 3v3h-7z"></path>
+                            <circle cx="7" cy="18" r="1.8"></circle>
+                            <circle cx="17" cy="18" r="1.8"></circle>
                         </svg>
-                        {{ __('Contact CS') }}
-                    </a>
+                    </span>
+                    <div>
+                        <p class="location-label">{{ __('Delivery Area') }}</p>
+                        <p class="location-value">Kota Malang &amp; Singosari</p>
+                    </div>
                 </div>
             </div>
 
@@ -72,6 +76,89 @@
                 <div id="store-map" data-name="Donat Wawa Store"
                     data-address="Jl. Pahlawan No. 339, Balearjosari, Kec. Blimbing, Kota Malang, Jawa Timur 65126"
                     data-lat="-7.926559324446892" data-lng="112.65646351745289">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    @php
+        $hours = fn (string $key, string $fallback) => '<span data-store-hours="' . $key . '">' . e($storeStatus['hours'][$key] ?? $fallback) . '</span>';
+
+        $faqs = [
+            [
+                'q' => __('What are the ordering hours?'),
+                'a' => __('We take orders every day from :open to :close WIB. Orders placed before closing can still be paid within their payment window.', [
+                    'open' => $hours('open', '09.00'),
+                    'close' => $hours('close', '21.00'),
+                ]),
+            ],
+            [
+                'q' => __('Which areas do you deliver to?'),
+                'a' => e(__('We deliver around Kota Malang and parts of Singosari. Choose your city, district, and village at checkout to see if we reach you. The delivery fee is a flat rate per village and appears in your order summary.')),
+            ],
+            [
+                'q' => __('How do I place an order?'),
+                'a' => e(__('Pick your favorite donuts from the Menu page, add them to your basket, then choose your delivery area and pay at checkout. You need to be signed in to complete an order.')),
+            ],
+            [
+                'q' => __('What payment methods are available?'),
+                'a' => e(__('You can pay with GoPay, DANA, OVO, ShopeePay, BCA virtual account, or Mandiri bill payment. Payment must be completed within :minutes minutes after checkout.', [
+                    'minutes' => config('midtrans.expiry_minutes', 60),
+                ])),
+            ],
+            [
+                'q' => __('How can I track my order?'),
+                'a' => e(__('Open My Orders in your account to see the latest status, and keep an eye on the notification bell for updates.')),
+            ],
+            [
+                'q' => __('Can I get a refund?'),
+                'a' => e(__('Yes. If there is a problem with a completed order, you can request a refund from your order history within :hours hours after the order is completed. Attach a photo as evidence and our team will review it.', [
+                    'hours' => \App\Services\RefundService::CUSTOMER_WINDOW_HOURS,
+                ])),
+            ],
+        ];
+    @endphp
+
+    @php
+        $whatsapp = preg_replace('/\D+/', '', (string) config('shop.whatsapp'));
+    @endphp
+
+    <section class="section about-faq-section">
+        <div class="container-ww">
+            <div class="faq-card">
+                <div class="faq-side">
+                    <div>
+                        <span class="faq-badge">FAQ</span>
+                        <h2>{{ __('Frequently Asked Questions') }}</h2>
+                    </div>
+
+                    <div class="faq-help">
+                        <h3>{{ __('Still have a question?') }}</h3>
+                        <p>{{ __("Chat with us and we'll get back to you as soon as we can.") }}</p>
+                        @if ($whatsapp !== '')
+                            <a href="https://wa.me/{{ $whatsapp }}" class="faq-help-btn" target="_blank" rel="noopener">
+                                {{ __('Contact Us via WhatsApp') }}
+                            </a>
+                        @endif
+                    </div>
+                </div>
+
+                <div class="faq-list">
+                    @foreach ($faqs as $i => $faq)
+                        <div class="faq-item {{ $i === 0 ? 'is-open' : '' }}">
+                            <button type="button" class="faq-question" id="faq-q-{{ $i }}"
+                                aria-expanded="{{ $i === 0 ? 'true' : 'false' }}" aria-controls="faq-a-{{ $i }}">
+                                <span class="faq-number" aria-hidden="true">{{ sprintf('%02d', $i + 1) }}</span>
+                                <span class="faq-question-text">{{ $faq['q'] }}</span>
+                                <span class="faq-toggle" aria-hidden="true"></span>
+                            </button>
+                            <div class="faq-answer" id="faq-a-{{ $i }}" role="region" aria-labelledby="faq-q-{{ $i }}">
+                                <div class="faq-answer-inner">
+                                    <p>{!! $faq['a'] !!}</p>
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
                 </div>
             </div>
         </div>
@@ -97,6 +184,28 @@
 
 @push('scripts')
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const items = document.querySelectorAll('.faq-item');
+
+            items.forEach(function (item) {
+                item.querySelector('.faq-question').addEventListener('click', function () {
+                    const open = !item.classList.contains('is-open');
+
+                    items.forEach(function (other) {
+                        other.classList.remove('is-open');
+                        other.querySelector('.faq-question').setAttribute('aria-expanded', 'false');
+                    });
+
+                    if (open) {
+                        item.classList.add('is-open');
+                        this.setAttribute('aria-expanded', 'true');
+                    }
+                });
+            });
+        });
+    </script>
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {
