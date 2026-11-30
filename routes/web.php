@@ -63,6 +63,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/settings/orders', [OrderHistoryController::class, 'index'])->name('settings.orders');
     Route::get('/settings/orders/{order}', [OrderHistoryController::class, 'show'])->whereNumber('order')->name('settings.orders.show');
+    Route::get('/settings/orders/{order}/receipt', [OrderHistoryController::class, 'receipt'])->whereNumber('order')->name('settings.orders.receipt');
     Route::post('/settings/orders/{order}/cancel', [OrderHistoryController::class, 'cancel'])->whereNumber('order')->name('settings.orders.cancel');
     Route::get('/settings/orders/{order}/review', [OrderHistoryController::class, 'review'])->whereNumber('order')->name('settings.orders.review');
     Route::post('/settings/orders/{order}/review', [OrderHistoryController::class, 'storeReview'])->whereNumber('order')->middleware('throttle:10,1')->name('settings.orders.review.store');

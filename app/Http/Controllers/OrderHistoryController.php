@@ -112,6 +112,18 @@ class OrderHistoryController extends Controller
         ]);
     }
 
+    public function receipt(Request $request, int $order): View
+    {
+        $found = $this->findFor($request->user()->id, $order);
+
+        abort_if($found === null || $found['status'] === 'rejected', 404);
+
+        return view('user.settings.order-receipt', [
+            'order' => $found,
+            'statusLabels' => self::STATUS_LABELS,
+        ]);
+    }
+
     public function review(Request $request, ReviewService $reviews, int $order): View|RedirectResponse
     {
         $model = $this->findModelFor($request->user()->id, $order);

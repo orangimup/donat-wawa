@@ -56,14 +56,14 @@
 
             <div class="od-topbar-actions">
                 @unless ($isCancelled)
-                    <a href="#" class="od-invoice-btn">
+                    <a href="{{ route('settings.orders.receipt', $order['id']) }}" class="od-invoice-btn">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                             stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                            <polyline points="7 10 12 15 17 10"></polyline>
-                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                            <path d="M4 2v20l2-1.5L8 22l2-1.5L12 22l2-1.5L16 22l2-1.5L20 22V2l-2 1.5L16 2l-2 1.5L12 2l-2 1.5L8 2 6 3.5z"></path>
+                            <path d="M8 8h8"></path>
+                            <path d="M8 12h8"></path>
                         </svg>
-                        {{ __('Download Invoice') }}
+                        {{ __('View Receipt') }}
                     </a>
                 @endunless
                 @if ($order['can_cancel'])
