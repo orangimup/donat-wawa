@@ -6,7 +6,6 @@
     display: block;
 }
 
-/* ---------- User dropdown (navbar, logged-in) ---------- */
 .user-menu {
     position: relative;
 }
@@ -232,6 +231,7 @@
     background: var(--border-soft);
 }
 .auth-google {
+    text-decoration: none;
     width: 100%;
     display: flex;
     align-items: center;

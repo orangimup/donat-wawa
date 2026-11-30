@@ -67,7 +67,7 @@
 
     <div class="auth-divider"><span>{{ __('or sign in with') }}</span></div>
 
-    <button type="button" class="auth-google" onclick="return false;">
+    <a href="{{ route('auth.google') }}" class="auth-google">
         <svg width="18" height="18" viewBox="0 0 48 48">
             <path fill="#FFC107"
                 d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l6-6C34.1 5.5 29.3 3.5 24 3.5 12.7 3.5 3.5 12.7 3.5 24S12.7 44.5 24 44.5 44.5 35.3 44.5 24c0-1.2-.1-2.4-.9-3.5Z">
@@ -83,7 +83,7 @@
             </path>
         </svg>
         Google
-    </button>
+    </a>
 
     <p class="auth-switch">{{ __("Don't have an account?") }} <a href="#" onclick="openAuthPopup('register'); return false;">{{ __('Register Now') }}</a></p>
 </div>
