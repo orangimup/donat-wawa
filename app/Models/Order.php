@@ -33,6 +33,7 @@ class Order extends Model
         'customer_phone',
         'address',
         'distance_km',
+        'delivery_area_id',
         'delivery_type',
         'subtotal',
         'shipping_fee',
@@ -55,6 +56,11 @@ class Order extends Model
             'distance_km' => 'float',
             'total' => 'integer',
         ];
+    }
+
+    public function deliveryArea(): BelongsTo
+    {
+        return $this->belongsTo(DeliveryArea::class);
     }
 
     public function user(): BelongsTo

@@ -72,7 +72,7 @@
                             </div>
                             <div>
                                 <p class="stat-num">{{ __('Open Daily') }}</p>
-                                <p class="stat-label">{{ __('From 2:00 PM') }}</p>
+                                <p class="stat-label">{!! __('From :time', ['time' => '<span data-store-hours="open">' . e($storeStatus['hours']['open'] ?? '09.00') . '</span>']) !!}</p>
                             </div>
                         </div>
                     </div>

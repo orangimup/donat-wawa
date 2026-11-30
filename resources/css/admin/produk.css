@@ -14,7 +14,8 @@
     color: #fff;
     display: flex;
     flex-direction: column;
-    padding: 20px 14px;
+    /* Jarak vertikal menyesuaikan tinggi layar supaya semua menu muat tanpa scroll. */
+    padding: clamp(12px, 2vh, 20px) 14px;
     position: sticky;
     top: 0;
     height: 100vh;
@@ -23,7 +24,7 @@
 .admin-sidebar-head {
     display: flex;
     align-items: center;
-    padding: 10px 8px 28px;
+    padding: 10px 8px clamp(12px, 3vh, 28px);
 }
 
 .admin-logo-combined {
@@ -43,16 +44,23 @@
 .admin-nav {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: clamp(3px, 1vh, 8px);
     flex: 1;
+    min-height: 0;
     overflow-y: auto;
+    /* Cadangan untuk layar sangat pendek: tetap bisa di-scroll, tapi scrollbar disembunyikan. */
+    scrollbar-width: none;
+}
+
+.admin-nav::-webkit-scrollbar {
+    display: none;
 }
 
 .admin-nav-link {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 13px 18px;
+    padding: clamp(9px, 1.7vh, 13px) 18px;
     border-radius: 999px;
     font-family: var(--font-label);
     font-size: 14.5px;

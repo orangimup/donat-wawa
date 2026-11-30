@@ -53,6 +53,8 @@
             </div>
         </form>
 
+        @include('partials.store-notice')
+
         {{-- Menu grid + pagination (replaced in place by the live search) --}}
         <div id="menu-results">
             @fragment('menu-results')

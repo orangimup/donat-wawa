@@ -223,3 +223,61 @@
         padding-right: 18px;
     }
 }
+
+/* ===== Delivery areas (per kelurahan) ===== */
+.zone-guide {
+    margin: 0 0 14px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: #fbf3f1;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--tertiary);
+}
+
+.zone-modal {
+    max-width: 480px;
+}
+
+.zone-field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.zone-input select {
+    flex: 1;
+    min-width: 0;
+    padding: 11px 0;
+    border: none;
+    background: transparent;
+    font-family: var(--font-body);
+    font-size: 14px;
+    color: var(--text-dark);
+    outline: none;
+    cursor: pointer;
+}
+
+.zone-hint {
+    margin: -6px 0 14px;
+    padding-left: 6px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+}
+
+.zone-hint:empty,
+.zone-hint[hidden] {
+    display: none;
+}
+
+.zone-hint-top {
+    margin: 0 0 14px;
+    padding: 0;
+}
+
+@media (max-width: 480px) {
+    .zone-field-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+}

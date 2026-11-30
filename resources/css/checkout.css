@@ -11,7 +11,7 @@ body.page-checkout {
     align-items: center;
     justify-content: space-between;
     margin-top: 24px;
-    margin-bottom: 24px;
+    margin-bottom: 20px;
 }
 
 .checkout-header h1 {
@@ -320,6 +320,15 @@ body.page-checkout {
     font-size: 0.95rem;
 }
 
+/* Toko tutup: tombol bayar dimatikan dan diberi tampilan redup. */
+.checkout-pay-btn:disabled,
+.checkout-pay-btn.is-closed {
+    background: #efe9e3;
+    color: #7b2026;
+    box-shadow: none;
+    cursor: not-allowed;
+}
+
 @media (max-width: 860px) {
     .checkout-layout {
         grid-template-columns: 1fr;
@@ -327,158 +336,138 @@ body.page-checkout {
 
 }
 
+/* ===== Delivery area: kota -> kecamatan -> kelurahan, tanpa peta ===== */
+.checkout-field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
 
-/* ===== Address autocomplete (shipping fee by distance) ===== */
-.address-combo {
+.checkout-sublabel {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.area-select {
     position: relative;
 }
 
-.address-list {
+.area-select-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    box-sizing: border-box;
+    border: 1.5px solid var(--border-soft);
+    border-radius: 12px;
+    padding: 12px 16px;
+    background: var(--secondary);
+    font-family: inherit;
+    font-size: 0.92rem;
+    color: var(--text-dark);
+    text-align: left;
+    cursor: pointer;
+    outline: none;
+}
+
+.area-select-trigger.is-placeholder {
+    color: #9ca3af;
+}
+
+.area-select-trigger.is-invalid {
+    border-color: #c0392b;
+}
+
+.area-select.is-open .area-select-trigger,
+.area-select-trigger:focus-visible {
+    border-color: var(--primary);
+}
+
+.area-select-trigger svg {
+    color: var(--primary);
+    flex-shrink: 0;
+    transition: transform 0.15s ease;
+}
+
+.area-select.is-open .area-select-trigger svg {
+    transform: rotate(180deg);
+}
+
+.area-select-empty {
+    padding: 12px;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    text-align: center;
+}
+
+.area-select-menu {
+    list-style: none;
+    margin: 0;
+    padding: 6px;
     position: absolute;
     top: calc(100% + 6px);
     left: 0;
     right: 0;
-    z-index: 20;
-    margin: 0;
-    padding: 6px;
-    list-style: none;
-    max-height: 300px;
+    width: 100%;
+    max-height: 240px;
     overflow-y: auto;
+    box-sizing: border-box;
     background: #fff;
-    border: 1.5px solid var(--border-soft);
     border-radius: 14px;
-    box-shadow: 0 10px 24px rgba(78, 52, 46, 0.12);
-}
-
-.address-list[hidden] {
+    box-shadow: 0 12px 32px -8px rgba(78, 52, 46, 0.16);
+    z-index: 30;
     display: none;
-}
-
-.address-option {
-    display: flex;
     flex-direction: column;
     gap: 2px;
-    padding: 10px 12px;
+}
+
+.area-select.is-open .area-select-menu {
+    display: flex;
+}
+
+.area-select.is-up .area-select-menu {
+    top: auto;
+    bottom: calc(100% + 6px);
+}
+
+.area-select-option {
+    padding: 9px 12px;
     border-radius: 10px;
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--text-dark);
     cursor: pointer;
 }
 
-.address-option strong {
-    font-size: 0.92rem;
+.area-select-option:hover {
+    background: var(--secondary);
+}
+
+.area-select-option.is-selected {
+    background: var(--primary);
+    color: #fff;
     font-weight: 600;
-    color: var(--text-dark);
 }
 
-.address-option span {
-    font-size: 0.8rem;
-    color: var(--text-muted);
-}
-
-.address-option:hover,
-.address-option.is-active {
-    background: #fdeaea;
-}
-
-.address-empty {
-    padding: 12px;
+.checkout-area-note {
+    margin: 2px 0 0;
     font-size: 0.85rem;
     color: var(--text-muted);
 }
 
-.address-attribution {
-    padding: 6px 12px 2px;
-    font-size: 0.7rem;
-    text-align: right;
-    color: var(--text-muted);
-}
-
-.address-status {
-    margin: 0;
-    font-size: 0.82rem;
-    color: var(--text-muted);
-}
-
-.address-status[data-state="ok"] {
-    color: #2e7d4f;
+.checkout-area-note[data-state="ok"] {
+    color: #2e7d32;
     font-weight: 600;
 }
 
-.address-status[data-state="error"] {
-    color: var(--maroon);
-    font-weight: 600;
+.checkout-area-note:empty {
+    display: none;
 }
 
-.address-status[data-state="loading"] {
-    font-style: italic;
-}
-
-.address-combo textarea {
-    display: block;
-    width: 100%;
-    box-sizing: border-box;
-    min-height: 84px;
-}
-
-/* ===== Map pin for exact delivery location ===== */
-.address-map-wrap {
-    position: relative;
-    margin-top: 10px;
-}
-
-.address-map {
-    position: relative;
-    z-index: 0;
-    isolation: isolate;
-    height: 260px;
-    border: 1.5px solid var(--border-soft);
-    border-radius: 14px;
-    overflow: hidden;
-}
-
-.address-locate {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    z-index: 5;
-    padding: 7px 12px;
-    font: inherit;
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: var(--maroon);
-    background: #fff;
-    border: 1.5px solid var(--border-soft);
-    border-radius: 999px;
-    box-shadow: 0 4px 12px rgba(78, 52, 46, 0.15);
-    cursor: pointer;
-}
-
-.address-hint {
-    display: block;
-    margin-top: 6px;
-    font-size: 0.78rem;
-    color: var(--text-muted);
-}
-
-.address-option-map strong {
-    color: var(--maroon);
-}
-
-.address-pin {
-    background: none;
-    border: 0;
-    filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.3));
-}
-
-.address-shop span {
-    display: inline-block;
-    transform: translate(-50%, -50%);
-    padding: 3px 8px;
-    font-size: 0.68rem;
-    font-weight: 700;
-    white-space: nowrap;
-    color: #fff;
-    background: var(--maroon);
-    border-radius: 999px;
+.checkout-area-note[data-state="error"] {
+    color: #b3261e;
 }
 
 .checkout-field input[type="text"]#addressDetail {

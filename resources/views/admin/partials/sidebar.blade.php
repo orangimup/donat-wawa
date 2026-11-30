@@ -4,10 +4,11 @@
         ['label' => 'Product', 'route' => 'admin.menu-items.index', 'key' => 'menu-items', 'icon' => 'product'],
         ['label' => 'Order', 'route' => 'admin.orders.index', 'key' => 'order', 'icon' => 'order'],
         ['label' => 'Transaction', 'route' => 'admin.transactions.index', 'key' => 'transaction', 'icon' => 'transaction'],
-        ['label' => 'Delivery Zone', 'route' => 'admin.delivery-zone', 'key' => 'delivery-zone', 'icon' => 'delivery'],
+        ['label' => 'Delivery Fees', 'route' => 'admin.delivery-area', 'key' => 'delivery-area', 'icon' => 'delivery'],
         ['label' => 'Refund', 'route' => 'admin.refund', 'key' => 'refund', 'icon' => 'refund'],
         ['label' => 'User', 'route' => 'admin.user', 'key' => 'user', 'icon' => 'user'],
         ['label' => 'Review', 'route' => 'admin.review', 'key' => 'review', 'icon' => 'review'],
+        ['label' => 'Store Settings', 'route' => 'admin.store-settings', 'key' => 'store-settings', 'icon' => 'settings'],
     ];
 
     $icons = [
@@ -18,6 +19,7 @@
         'refund' => '<path d="M4 4v5h5"></path><path d="M4.5 9A8 8 0 1 1 6 15.5"></path>',
         'user' => '<circle cx="12" cy="8" r="4"></circle><path d="M4 20c0-3.6 3.6-6 8-6s8 2.4 8 6"></path>',
         'review' => '<path d="M4 5h16v11H8l-4 4z"></path>',
+        'settings' => '<circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path>',
         'logout' => '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="M16 17l5-5-5-5"></path><path d="M21 12H9"></path>',
     ];
 @endphp

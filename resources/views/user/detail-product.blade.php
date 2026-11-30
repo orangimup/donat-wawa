@@ -40,50 +40,67 @@
                         @endif
                     </span>
                 </div>
-
+                
                 @if ($product->is_available)
-                    <div class="product-order-form">
-                        <span class="qty-label">{{ mb_strtoupper(__('Quantity')) }}</span>
-                        <div class="qty-stepper">
-                            <button type="button" class="qty-btn" id="qtyDecBtn" aria-label="{{ __('Decrease') }}">−</button>
-                            <input type="number" id="qtyInput" value="1" min="1" max="{{ $product->stock }}" readonly>
-                            <button type="button" class="qty-btn" id="qtyIncBtn" aria-label="{{ __('Increase') }}">+</button>
+                    {{-- Dua keadaan dirender sekaligus; data-when menampilkan yang cocok dengan status toko,
+                         jadi status bisa berganti lewat AJAX tanpa memuat ulang halaman. --}}
+                    <div data-when="open">
+                        <div class="product-order-form">
+                            <span class="qty-label">{{ mb_strtoupper(__('Quantity')) }}</span>
+                            <div class="qty-stepper">
+                                <button type="button" class="qty-btn" id="qtyDecBtn" aria-label="{{ __('Decrease') }}">−</button>
+                                <input type="number" id="qtyInput" value="1" min="1" max="{{ $product->stock }}" readonly>
+                                <button type="button" class="qty-btn" id="qtyIncBtn" aria-label="{{ __('Increase') }}">+</button>
+                            </div>
+                        </div>
+
+                        <div class="checkout-widget" id="checkoutWidget"
+                            data-slug="{{ $product->slug }}"
+                            data-name="{{ $product->name }}"
+                            data-price="{{ $product->price }}"
+                            data-image="{{ $product->image_url }}">
+
+                            <button type="button" class="btn btn-primary product-order-btn" id="checkoutPlainBtn">
+                                {{ __('Check out') }}
+                            </button>
+
+                            <div class="basket-inline-bar" id="basketInlineBar" hidden>
+                                <div class="basket-inline-icon">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
+                                        <path d="M3 6h18"></path>
+                                        <path d="M16 10a4 4 0 0 1-8 0"></path>
+                                    </svg>
+                                    <span class="basket-inline-badge" id="basketInlineBadge">0</span>
+                                </div>
+
+                                <div class="basket-inline-info">
+                                    <strong id="basketInlineCount">0 {{ __('Item') }}</strong>
+                                    <span id="basketInlineTotal">Rp0</span>
+                                </div>
+
+                                <button type="button" class="btn btn-primary basket-inline-cta" id="checkoutInlineBtn">
+                                    {{ __('Check out') }}
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"></path></svg>
+                                </button>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="checkout-widget" id="checkoutWidget"
-                        data-slug="{{ $product->slug }}"
-                        data-name="{{ $product->name }}"
-                        data-price="{{ $product->price }}"
-                        data-image="{{ $product->image_url }}">
-
-                        <button type="button" class="btn btn-primary product-order-btn" id="checkoutPlainBtn">
-                            {{ __('Check out') }}
+                    <div class="checkout-widget" data-when="closed">
+                        <button type="button" class="btn product-order-btn is-closed" disabled>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="9"></circle>
+                                <path d="M12 7v5l3 2"></path>
+                            </svg>
+                            <span>{{ __('Ordering closed') }}</span>
                         </button>
-
-                        <div class="basket-inline-bar" id="basketInlineBar" hidden>
-                            <div class="basket-inline-icon">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
-                                    <path d="M3 6h18"></path>
-                                    <path d="M16 10a4 4 0 0 1-8 0"></path>
-                                </svg>
-                                <span class="basket-inline-badge" id="basketInlineBadge">0</span>
-                            </div>
-
-                            <div class="basket-inline-info">
-                                <strong id="basketInlineCount">0 {{ __('Item') }}</strong>
-                                <span id="basketInlineTotal">Rp0</span>
-                            </div>
-
-                            <button type="button" class="btn btn-primary basket-inline-cta" id="checkoutInlineBtn">
-                                {{ __('Check out') }}
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"></path></svg>
-                            </button>
-                        </div>
                     </div>
                 @else
-                    <button type="button" class="btn btn-outline product-order-btn" disabled>{{ __('Restocking Soon') }}</button>
+                    <div class="checkout-widget">
+                        <button type="button" class="btn product-order-btn is-closed" disabled>{{ __('Restocking Soon') }}</button>
+                    </div>
                 @endif
             </div>
         </section>

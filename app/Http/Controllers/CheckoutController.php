@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\DeliveryArea;
 use App\Models\MenuItem;
 use App\Models\Order;
+use App\Models\StoreSetting;
 use App\Models\Transaction;
 use App\Services\PaymentService;
+use App\Services\RegionService;
 use App\Services\ShippingException;
 use App\Services\ShippingService;
 use App\Services\RefundService;
@@ -21,6 +24,43 @@ class CheckoutController extends Controller
     public function index(): View
     {
         return view('user.checkout');
+    }
+
+    public function regions(Request $request, RegionService $regions): JsonResponse
+    {
+        $level = $request->query('level');
+        $parent = (string) $request->query('parent', '');
+
+        $rows = match ($level) {
+            'regencies' => $regions->regencies(),
+            'districts' => $regions->districts($parent),
+            'villages' => $regions->villages($parent),
+            default => [],
+        };
+
+        return response()->json(['data' => $rows]);
+    }
+
+    public function quote(Request $request, ShippingService $shipping): JsonResponse
+    {
+        $data = $request->validate([
+            'regency_id' => ['required', 'digits:4'],
+            'district_id' => ['required', 'digits:7'],
+            'village_id' => ['required', 'digits:10'],
+        ]);
+
+        try {
+            $area = $shipping->resolve($data['regency_id'], $data['district_id'], $data['village_id']);
+            $quote = $shipping->quote($area->id);
+        } catch (ShippingException $e) {
+            return response()->json(['message' => $e->getMessage(), 'reason' => $e->reason], $e->status);
+        }
+
+        return response()->json([
+            'delivery_area_id' => $quote['area_id'],
+            'fee' => $quote['fee'],
+            'village' => $quote['zone'],
+        ]);
     }
 
     public function syncBasket(Request $request): JsonResponse
@@ -41,55 +81,35 @@ class CheckoutController extends Controller
 
         return response()->json(['items' => $items]);
     }
-    public function suggestAddress(Request $request, ShippingService $shipping): JsonResponse
-    {
-        $data = $request->validate([
-            'q' => ['required', 'string', 'min:3', 'max:120'],
-        ]);
-
-        try {
-            return response()->json(['suggestions' => $shipping->suggest($data['q'])]);
-        } catch (ShippingException $e) {
-            return response()->json(['message' => $e->getMessage(), 'reason' => $e->reason], $e->status);
-        }
-    }
-    public function shippingQuote(Request $request, ShippingService $shipping): JsonResponse
-    {
-        $data = $request->validate([
-            'lat' => ['required', 'numeric', 'between:-90,90'],
-            'lng' => ['required', 'numeric', 'between:-180,180'],
-        ]);
-
-        try {
-            return response()->json($shipping->quoteByCoordinates((float) $data['lat'], (float) $data['lng']));
-        } catch (ShippingException $e) {
-            return response()->json(['message' => $e->getMessage(), 'reason' => $e->reason], $e->status);
-        }
-    }
-
     public function store(Request $request, OrderService $orders, ShippingService $shipping): JsonResponse
     {
+        // Pemesanan hanya boleh saat toko menerima pesanan (tombol aktif + dalam jam pemesanan).
+        // Cek ini di server karena tombol yang dinonaktifkan di tampilan masih bisa ditembus.
+        $store = StoreSetting::current()->publicStatus();
+
+        if (!$store['open']) {
+            return response()->json(['message' => $store['message'], 'reason' => 'store_closed'], 422);
+        }
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:100'],
             'phone' => ['required', 'string', 'regex:/^[0-9+\s-]{8,15}$/'],
-            'lat' => ['required', 'numeric', 'between:-90,90'],
-            'lng' => ['required', 'numeric', 'between:-180,180'],
-            'address_area' => ['required', 'string', 'max:255'],
+            'delivery_area_id' => ['required', 'integer'],
             'address_detail' => ['required', 'string', 'max:200'],
             'items' => ['required', 'array', 'min:1', 'max:50'],
             'items.*.slug' => ['required', 'string'],
             'items.*.qty' => ['required', 'integer', 'min:1', 'max:99'],
         ]);
 
+        // Tarif dibaca ulang dari database (bukan dari browser), jadi tidak bisa dimanipulasi.
         try {
-            $quote = $shipping->quoteByCoordinates((float) $data['lat'], (float) $data['lng']);
+            $quote = $shipping->quote((int) $data['delivery_area_id']);
         } catch (ShippingException $e) {
             return response()->json(['message' => $e->getMessage(), 'reason' => $e->reason], $e->status);
         }
 
-        // Alamat lengkap = detail dari pelanggan + area dari peta + link pin untuk kurir.
-        $quote['address'] = trim($data['address_detail']) . ', ' . trim($data['address_area'])
-            . "\nPin: https://www.google.com/maps?q=" . round((float) $data['lat'], 6) . ',' . round((float) $data['lng'], 6);
+        // Alamat lengkap = detail dari pelanggan + kelurahan, kecamatan, kota yang dipilih.
+        $quote['address'] = trim($data['address_detail']) . ', ' . $quote['address_area'];
 
         $order = $orders->place($request->user(), $data, $data['items'], $quote);
 
@@ -116,9 +136,11 @@ class CheckoutController extends Controller
             return response()->json(['message' => __('This order has already been paid.')], 409);
         }
 
-        if ($existing?->isPending()
+        if (
+            $existing?->isPending()
             && $existing->snap_token
-            && $existing->batas_waktu_bayar?->isFuture()) {
+            && $existing->batas_waktu_bayar?->isFuture()
+        ) {
             return response()->json(['snap_token' => $existing->snap_token]);
         }
 

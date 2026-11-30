@@ -3,6 +3,7 @@
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MenuController;
+use App\Http\Controllers\StoreStatusController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\AboutController;
 use App\Http\Controllers\AuthController;
@@ -16,23 +17,25 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\MenuItemController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\TransactionController;
-use App\Http\Controllers\Admin\DeliveryZoneController;
+use App\Http\Controllers\Admin\DeliveryAreaController;
 use App\Http\Controllers\Admin\RefundController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\ReviewController;
 use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Admin\StoreSettingController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/menu', [MenuController::class, 'index'])->name('menu');
+Route::get('/store-status', StoreStatusController::class)->middleware('throttle:60,1')->name('store-status');
 Route::get('/menu/{menu_item}', [ProductController::class, 'show'])->name('product.show');
 Route::get('/menu/{menu_item}/reviews', [ProductController::class, 'reviews'])->name('product.reviews');
 Route::get('/about', [AboutController::class, 'index'])->name('about');
 Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout');
+Route::get('/checkout/regions', [CheckoutController::class, 'regions'])->middleware('throttle:120,1')->name('checkout.regions');
+Route::post('/checkout/quote', [CheckoutController::class, 'quote'])->middleware('throttle:30,1')->name('checkout.quote');
 Route::get('/checkout/sync-basket', [CheckoutController::class, 'syncBasket'])->name('checkout.sync-basket');
 Route::get('/checkout/success', [CheckoutController::class, 'success'])->name('checkout.success');
-Route::get('/checkout/address/suggest', [CheckoutController::class, 'suggestAddress'])->middleware('throttle:40,1')->name('checkout.address-suggest');
-Route::post('/checkout/shipping-quote', [CheckoutController::class, 'shippingQuote'])->middleware('throttle:40,1')->name('checkout.shipping-quote');
 Route::post('/midtrans/notification', MidtransNotificationController::class)->name('midtrans.notification');
 Route::post('/language/{locale}', [LanguageController::class, 'switch'])->name('language.switch');
 
@@ -95,10 +98,10 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::get('/transactions', [TransactionController::class, 'index'])->name('transactions.index');
     Route::get('/transactions/{transaction}', [TransactionController::class, 'show'])->whereNumber('transaction')->name('transactions.show');
 
-    Route::get('/delivery-zones', [DeliveryZoneController::class, 'index'])->name('delivery-zone');
-    Route::post('/delivery-zones', [DeliveryZoneController::class, 'store'])->name('delivery-zone.store');
-    Route::put('/delivery-zones/{zone}', [DeliveryZoneController::class, 'update'])->whereNumber('zone')->name('delivery-zone.update');
-    Route::delete('/delivery-zones/{zone}', [DeliveryZoneController::class, 'destroy'])->whereNumber('zone')->name('delivery-zone.destroy');
+    Route::get('/delivery-fees', [DeliveryAreaController::class, 'index'])->name('delivery-area');
+    Route::post('/delivery-fees', [DeliveryAreaController::class, 'store'])->name('delivery-area.store');
+    Route::put('/delivery-fees/{area}', [DeliveryAreaController::class, 'update'])->whereNumber('area')->name('delivery-area.update');
+    Route::delete('/delivery-fees/{area}', [DeliveryAreaController::class, 'destroy'])->whereNumber('area')->name('delivery-area.destroy');
 
     Route::get('/refunds', [RefundController::class, 'index'])->name('refund');
     Route::get('/refunds/{refund}', [RefundController::class, 'show'])->whereNumber('refund')->name('refund.show');
@@ -110,4 +113,6 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
 
     Route::get('/reviews', [ReviewController::class, 'index'])->name('review');
     Route::delete('/reviews/{review}', [ReviewController::class, 'destroy'])->whereNumber('review')->name('review.destroy');
+    Route::get('/store-settings', [StoreSettingController::class, 'edit'])->name('store-settings');
+    Route::put('/store-settings', [StoreSettingController::class, 'update'])->name('store-settings.update');
 });

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-ordering="{{ ($storeStatus['open'] ?? true) ? 'open' : 'closed' }}">
 
 <head>
     <meta charset="UTF-8">
@@ -22,10 +22,19 @@
             'saving' => __('Saving...'),
             'directions' => __('Get directions'),
             'remove' => __('Remove'),
+            'orderingClosed' => __('Ordering closed'),
+            'closesIn' => __('Closes in :time'),
+            'opensIn' => __('Opens in :time'),
+            'unitMin' => __(':count min'),
+            'unitHour' => __(':count h'),
+            'lessThanMin' => __('< 1 min'),
         ];
     @endphp
     <script>
         window.isAuthenticated = @json(auth()->check());
+        window.orderingOpen = @json($storeStatus['open'] ?? true);
+        window.storeStatus = @json($storeStatus ?? null);
+        window.storeStatusUrl = @json(route('store-status'));
         window.I18N = @json($i18n);
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">

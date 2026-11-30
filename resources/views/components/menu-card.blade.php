@@ -36,7 +36,15 @@
         @else
             <span class="price">{{ $item['price_formatted'] }}</span>
 
-            <div class="basket-qty-widget" data-slug="{{ $item['slug'] }}" data-name="{{ $item['name'] }}"
+            <button type="button" class="btn-closed" data-when="closed" disabled>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <path d="M12 7v5l3 2"></path>
+                </svg>{{ __('Closed') }}
+            </button>
+
+            <div class="basket-qty-widget" data-when="open" data-slug="{{ $item['slug'] }}" data-name="{{ $item['name'] }}"
                 data-price="{{ $item['price'] }}" data-image="{{ $item['image'] }}">
 
                 <button type="button" class="basket-decrement-btn" aria-label="{{ __('Decrease :name', ['name' => $item['name']]) }}">

@@ -7,7 +7,7 @@
             </div>
             <div class="footer-col">
                 <h4>{{ mb_strtoupper(__('Store')) }}</h4>
-                <a href="#">{{ __('Store Hours: 2PM - 9PM') }}</a>
+                <a href="#">{!! __('Store Hours: :open - :close', ['open' => '<span data-store-hours="open">' . e($storeStatus['hours']['open'] ?? '09.00') . '</span>', 'close' => '<span data-store-hours="close">' . e($storeStatus['hours']['close'] ?? '21.00') . '</span>']) !!}</a>
                 <a href="#">Jl. Pahlawan No. 339, Balearjosari, Kec. Blimbing, Kota Malang</a>
             </div>
             <div class="footer-col">

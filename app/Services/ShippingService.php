@@ -2,199 +2,200 @@
 
 namespace App\Services;
 
-use App\Models\DeliveryZone;
-use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Http\Client\Response;
-use Illuminate\Support\Facades\Cache;
+use App\Models\DeliveryArea;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 class ShippingService
 {
-    private const BASE = 'https://api.geoapify.com/v1';
-    public function suggest(string $query): array
+    public function __construct(private RegionService $regions)
     {
-        $key = 'shipping:suggest:' . sha1(mb_strtolower(trim($query)));
-
-        return Cache::remember($key, 600, fn() => $this->fetchSuggestions($query));
     }
 
-    private function fetchSuggestions(string $query): array
+    public function quote(int $areaId): array
     {
-        $bounds = config('shipping.search_bounds');
-        $origin = config('shipping.origin');
+        $area = DeliveryArea::query()->find($areaId);
 
-        $response = $this->get('/geocode/autocomplete', [
-            'text' => $query,
-            'lang' => 'id',
-            'limit' => 5,
-            'format' => 'json',
-            'filter' => sprintf('rect:%F,%F,%F,%F', $bounds['low']['lng'], $bounds['low']['lat'], $bounds['high']['lng'], $bounds['high']['lat']),
-            'bias' => sprintf('proximity:%F,%F', $origin['lng'], $origin['lat']),
-        ], 'autocomplete');
-
-        $suggestions = [];
-
-        foreach ($response->json('results', []) as $item) {
-            $id = $item['place_id'] ?? null;
-
-            if (!$id || !isset($item['lat'], $item['lon']) || isset($suggestions[$id])) {
-                continue;
-            }
-
-            Cache::put('shipping:place:' . sha1($id), [
-                'address' => (string) ($item['formatted'] ?? ''),
-                'lat' => (float) $item['lat'],
-                'lng' => (float) $item['lon'],
-            ], (int) config('shipping.place_ttl'));
-
-            $suggestions[$id] = [
-                'place_id' => $id,
-                'main' => (string) ($item['address_line1'] ?? $item['formatted'] ?? ''),
-                'secondary' => (string) ($item['address_line2'] ?? ''),
-            ];
-        }
-
-        return array_values($suggestions);
-    }
-    public function quote(string $placeId): array
-    {
-        $place = Cache::get('shipping:place:' . sha1($placeId));
-
-        if ($place === null) {
+        if ($area === null) {
             throw new ShippingException(
-                __('We could not find that address. Please pick one from the suggestions.'),
+                __('We could not find that delivery area. Please choose it from the list.'),
                 ShippingException::NOT_FOUND
             );
         }
 
-        return ['address' => $place['address']] + $this->quoteByCoordinates($place['lat'], $place['lng']);
-    }
-
-    /**
-     * Hitung ongkir dari titik koordinat (hasil pilih saran atau geser pin di peta).
-     * Jarak & ongkir selalu dihitung ulang di server, tidak pernah dipercaya dari browser.
-     */
-    public function quoteByCoordinates(float $lat, float $lng): array
-    {
-        $bounds = config('shipping.search_bounds');
-
-        if ($lat < $bounds['low']['lat'] || $lat > $bounds['high']['lat']
-            || $lng < $bounds['low']['lng'] || $lng > $bounds['high']['lng']) {
+        if (! $area->is_available) {
             throw new ShippingException(
-                __('Sorry, this address is outside our delivery area.'),
-                ShippingException::OUT_OF_RANGE
-            );
-        }
-
-        $lat = round($lat, 5);
-        $lng = round($lng, 5);
-
-        $distance = Cache::remember(
-            'shipping:distance:' . sha1($lat . ',' . $lng),
-            (int) config('shipping.quote_ttl'),
-            fn() => round($this->roadDistanceKm($lat, $lng), 1)
-        );
-
-        $zone = DeliveryZone::forDistance($distance);
-
-        if ($zone === null) {
-            throw new ShippingException(
-                __('Sorry, this address is outside our delivery area (:km km from the shop).', ['km' => number_format($distance, 1)]),
+                __('Sorry, we do not deliver to :area yet.', ['area' => $area->village]),
                 ShippingException::OUT_OF_RANGE
             );
         }
 
         return [
-            'distance_km' => $distance,
-            'fee' => $zone->fee,
-            'zone' => $zone->label,
+            'area_id' => $area->id,
+            'fee' => $area->fee,
+            'distance_km' => $area->distance_km,
+            'address_area' => $area->full_label,
+            'zone' => $area->village,
         ];
     }
 
-    private function roadDistanceKm(float $lat, float $lng): float
+    public function resolve(string $regencyId, string $districtId, string $villageId): DeliveryArea
     {
-        $origin = config('shipping.origin');
+        $city = $this->regions->find($this->regions->regencies(), $regencyId);
+        $district = $this->regions->find($this->regions->districts($regencyId), $districtId);
+        $village = $this->regions->find($this->regions->villages($districtId), $villageId);
 
-        if (!config('shipping.use_routing')) {
-            return $this->haversineKm($origin['lat'], $origin['lng'], $lat, $lng) * (float) config('shipping.fallback_road_factor');
+        if ($city === null || $district === null || $village === null) {
+            throw new ShippingException(
+                __('We could not find that delivery area. Please choose it from the list.'),
+                ShippingException::NOT_FOUND
+            );
         }
 
-        $waypoints = $origin['lat'] . ',' . $origin['lng'] . '|' . $lat . ',' . $lng;
-        $modes = array_values(array_unique([config('shipping.travel_mode'), 'drive']));
+        $existing = DeliveryArea::query()
+            ->whereRaw('lower(city) = ?', [mb_strtolower($city['name'])])
+            ->get()
+            ->first(fn(DeliveryArea $row) => $this->normalize($row->district) === $this->normalize($district['name'])
+                && $this->normalize($row->village) === $this->normalize($village['name']));
 
-        foreach ($modes as $mode) {
-            try {
-                $response = $this->get('/routing', ['waypoints' => $waypoints, 'mode' => $mode], 'routing (' . $mode . ')', false);
-            } catch (ShippingException) {
-                break;
+        $fixed = config('shipping.village_fees')[mb_strtolower($district['name'])][mb_strtolower($village['name'])] ?? null;
+
+        if ($existing !== null) {
+            if ($fixed !== null && ($existing->fee !== $fixed || ! $existing->is_active)) {
+                $existing->update(['fee' => $fixed, 'is_active' => true]);
             }
 
-            $meters = $response->json('features.0.properties.distance') ?? $response->json('results.0.distance');
-
-            if ($response->successful() && $meters !== null) {
-                return $meters / 1000;
-            }
+            return $existing;
         }
 
-        return $this->haversineKm($origin['lat'], $origin['lng'], $lat, $lng) * (float) config('shipping.fallback_road_factor');
+        if ($fixed !== null) {
+            return DeliveryArea::create([
+                'city' => $city['name'],
+                'district' => $district['name'],
+                'village' => $village['name'],
+                'distance_km' => null,
+                'fee' => $fixed,
+                'is_active' => true,
+            ]);
+        }
+
+        $distance = $this->distanceKm($village['name'], $district['name'], $city['name']);
+        $fee = DeliveryArea::guideFee($distance);
+
+        return DeliveryArea::create([
+            'city' => $city['name'],
+            'district' => $district['name'],
+            'village' => $village['name'],
+            'distance_km' => round($distance, 1),
+            'fee' => $fee,
+            'is_active' => $fee !== null,
+        ]);
     }
 
-    private function haversineKm(float $lat1, float $lng1, float $lat2, float $lng2): float
+    private function normalize(string $value): string
     {
-        $earthKm = 6371.0088;
-        $dLat = deg2rad($lat2 - $lat1);
-        $dLng = deg2rad($lng2 - $lng1);
-
-        $a = sin($dLat / 2) ** 2
-            + cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * sin($dLng / 2) ** 2;
-
-        return 2 * $earthKm * asin(min(1, sqrt($a)));
-    }
-    private function get(string $path, array $query, string $label, bool $failOnError = true): Response
-    {
-        $key = config('shipping.geoapify_key');
-
-        if (empty($key)) {
-            Log::error('Shipping: GEOAPIFY_API_KEY is not set.');
-            throw $this->unavailable();
-        }
-
-        try {
-            $response = Http::acceptJson()
-                ->connectTimeout((int) config('shipping.connect_timeout', 3))
-                ->timeout((int) config('shipping.http_timeout'))
-                ->get(self::BASE . $path, $query + ['apiKey' => $key]);
-        } catch (ConnectionException $e) {
-            $this->logFailure($label, 0, $e->getMessage());
-            throw $this->unavailable();
-        }
-
-        if ($failOnError && $response->failed()) {
-            $this->logFailure($label, $response->status(), $response->body());
-            throw $this->unavailable();
-        }
-
-        if (!$response->successful()) {
-            $this->logFailure($label, $response->status(), $response->body());
-        }
-
-        return $response;
+        return preg_replace('/[^a-z0-9]/', '', mb_strtolower($value));
     }
 
-    private function unavailable(): ShippingException
+    private function distanceKm(string $village, string $district, string $city): float
     {
-        return new ShippingException(
-            __('Address search is unavailable right now. Please try again in a moment.'),
+        $point = $this->geocode("{$village}, {$district}, {$city}")
+            ?? $this->geocode("{$village}, {$city}")
+            ?? $this->geocode("{$district}, {$city}");
+
+        if ($point !== null) {
+            $road = $this->roadDistance($point['lat'], $point['lng']);
+
+            return $road ?? $this->haversine($point['lat'], $point['lng']) * (float) config('shipping.road_factor', 1.3);
+        }
+
+        $known = $this->districtAverage($city, $district);
+
+        if ($known !== null) {
+            return $known;
+        }
+
+        throw new ShippingException(
+            __('Could not calculate the shipping fee right now. Please try again.'),
             ShippingException::UNAVAILABLE,
             503
         );
     }
 
-    private function logFailure(string $call, int $status, string $detail): void
+    private function districtAverage(string $city, string $district): ?float
     {
-        $detail = str_replace((string) config('shipping.geoapify_key'), '[key]', $detail);
+        $values = DeliveryArea::query()
+            ->whereNotNull('distance_km')
+            ->whereRaw('lower(city) = ?', [mb_strtolower($city)])
+            ->get()
+            ->filter(fn(DeliveryArea $row) => $this->normalize($row->district) === $this->normalize($district))
+            ->pluck('distance_km');
 
-        Log::warning('Shipping: Geoapify ' . $call . ' failed', ['status' => $status, 'detail' => mb_substr($detail, 0, 500)]);
+        return $values->isEmpty() ? null : (float) $values->avg();
+    }
+
+    private function geocode(string $query): ?array
+    {
+        try {
+            $response = Http::timeout(8)
+                ->withHeaders(['User-Agent' => config('shipping.user_agent')])
+                ->acceptJson()
+                ->get(config('shipping.geocode_api'), [
+                    'q' => $query . ', Jawa Timur, Indonesia',
+                    'format' => 'json',
+                    'limit' => 1,
+                    'countrycodes' => 'id',
+                    'viewbox' => config('shipping.viewbox'),
+                    'bounded' => 1,
+                ]);
+        } catch (\Throwable $e) {
+            Log::warning('Shipping: geocode request failed', ['query' => $query, 'detail' => $e->getMessage()]);
+
+            return null;
+        }
+
+        if (! $response->successful()) {
+            Log::warning('Shipping: geocode rejected', ['query' => $query, 'status' => $response->status()]);
+
+            return null;
+        }
+
+        $hit = $response->json()[0] ?? null;
+
+        if ($hit === null) {
+            return null;
+        }
+
+        return ['lat' => (float) $hit['lat'], 'lng' => (float) $hit['lon']];
+    }
+
+    private function roadDistance(float $lat, float $lng): ?float
+    {
+        $originLat = config('shipping.origin_lat');
+        $originLng = config('shipping.origin_lng');
+        $url = rtrim(config('shipping.route_api'), '/') . "/{$originLng},{$originLat};{$lng},{$lat}";
+
+        try {
+            $response = Http::timeout(8)->acceptJson()->get($url, ['overview' => 'false']);
+        } catch (\Throwable $e) {
+            return null;
+        }
+
+        $meters = $response->successful() ? $response->json('routes.0.distance') : null;
+
+        return $meters === null ? null : $meters / 1000;
+    }
+
+    private function haversine(float $lat, float $lng): float
+    {
+        $originLat = deg2rad(config('shipping.origin_lat'));
+        $originLng = deg2rad(config('shipping.origin_lng'));
+        $lat = deg2rad($lat);
+        $lng = deg2rad($lng);
+
+        $a = sin(($lat - $originLat) / 2) ** 2
+            + cos($originLat) * cos($lat) * sin(($lng - $originLng) / 2) ** 2;
+
+        return 6371 * 2 * asin(min(1, sqrt($a)));
     }
 }

@@ -51,7 +51,7 @@
                     </span>
                     <div>
                         <p class="location-label">{{ __('Operating Hours') }}</p>
-                        <p class="location-value">{{ __('Open Daily: 14.00 - 21.00 WIB') }}</p>
+                        <p class="location-value">{!! __('Open Daily: :open - :close WIB', ['open' => '<span data-store-hours="open">' . e($storeStatus['hours']['open'] ?? '09.00') . '</span>', 'close' => '<span data-store-hours="close">' . e($storeStatus['hours']['close'] ?? '21.00') . '</span>']) !!}</p>
                     </div>
                 </div>
 

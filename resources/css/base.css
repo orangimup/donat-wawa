@@ -377,6 +377,24 @@ button {
     font-family: var(--font-body);
 }
 
+.btn-closed {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    width: auto;
+    background: #EFE9E3;
+    color: #7B2026;
+    border: none;
+    border-radius: 999px;
+    padding: 9px 18px;
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 0.85rem;
+    white-space: nowrap;
+    cursor: not-allowed;
+}
+
 .lang-menu {
     position: relative;
 }
@@ -497,5 +515,104 @@ button {
     }
     .footer-grid {
         grid-template-columns: 1fr;
+    }
+}
+
+html[data-ordering="closed"] [data-when="open"],
+html:not([data-ordering="closed"]) [data-when="closed"] {
+    display: none !important;
+}
+
+.store-banner {
+    --sb-accent: var(--primary);
+
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 0 0 24px;
+    padding: 16px 24px;
+    background: #fff;
+    border: 1.5px solid var(--border-soft);
+    border-radius: 20px;
+    font-family: var(--font-body);
+    animation: store-banner-in 0.28s ease both;
+}
+
+.store-banner[hidden] {
+    display: none;
+}
+
+.store-banner[data-tone="warning"] {
+    --sb-accent: #b45309;
+}
+
+.store-banner-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: var(--sb-accent);
+}
+
+.store-banner-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.store-banner-title {
+    display: block;
+    margin: 0;
+    color: var(--text-dark);
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.store-banner-detail {
+    margin: 2px 0 0;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    line-height: 1.45;
+}
+
+.store-banner-detail:empty {
+    display: none;
+}
+
+.store-banner-chip {
+    flex-shrink: 0;
+    color: var(--sb-accent);
+    font-size: 0.85rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.store-banner-chip[hidden] {
+    display: none;
+}
+
+@keyframes store-banner-in {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: none; }
+}
+
+@media (max-width: 520px) {
+    .store-banner {
+        flex-wrap: wrap;
+        gap: 6px 12px;
+        padding: 14px 16px;
+    }
+
+    .store-banner-body {
+        flex: 1 1 calc(100% - 40px);
+    }
+
+    .store-banner-chip {
+        margin-left: 32px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .store-banner {
+        animation: none;
     }
 }

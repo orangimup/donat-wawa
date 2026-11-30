@@ -57,6 +57,7 @@ class OrderService
                 'customer_phone' => $data['phone'],
                 'address' => $address,
                 'distance_km' => $quote['distance_km'],
+                'delivery_area_id' => $quote['area_id'],
                 'delivery_type' => 'same_day',
                 'delivery_date' => now(Order::TIMEZONE)->toDateString(),
                 'delivery_slot' => null,

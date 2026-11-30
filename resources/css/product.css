@@ -182,6 +182,16 @@
     display: none;
 }
 
+/* Tombol mati: pemesanan ditutup / stok habis. Sengaja redup supaya tidak terlihat seperti tombol aktif. */
+.product-order-btn.is-closed,
+.product-order-btn:disabled {
+    gap: 10px;
+    background: #efe9e3;
+    color: #7b2026;
+    box-shadow: none;
+    cursor: not-allowed;
+}
+
 .basket-inline-bar {
     display: flex;
     align-items: center;

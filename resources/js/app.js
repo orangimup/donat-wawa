@@ -1,3 +1,5 @@
+import './store-status.js';
+
 document.addEventListener('DOMContentLoaded', function () {
 
     /* auth popup login regis*/

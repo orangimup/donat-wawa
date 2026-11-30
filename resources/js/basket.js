@@ -44,6 +44,11 @@
          * @returns {boolean} true jika item berhasil ditambahkan (user sudah login)
          */
         addItem(product, qty) {
+            // Toko sedang tidak menerima pesanan (tutup manual / di luar jam).
+            if (window.orderingOpen === false) {
+                return false;
+            }
+
             // Guest hanya boleh melihat-lihat, tidak boleh menambah pesanan.
             if (!window.isAuthenticated) {
                 if (typeof window.openAuthPopup === "function") {
@@ -206,6 +211,8 @@
         renderFloatingBar();
         window.addEventListener("basket:updated", renderQtyWidgets);
         window.addEventListener("basket:updated", renderFloatingBar);
+        // Status toko berubah lewat AJAX: tampilkan/sembunyikan bar keranjang tanpa reload.
+        window.addEventListener("store:status", renderFloatingBar);
     });
 
     function renderFloatingBar() {
@@ -214,7 +221,7 @@
 
         const totalQty = Basket.getTotalQty();
 
-        if (totalQty <= 0 || footerVisible) {
+        if (totalQty <= 0 || footerVisible || window.orderingOpen === false) {
             bar.hidden = true;
             return;
         }

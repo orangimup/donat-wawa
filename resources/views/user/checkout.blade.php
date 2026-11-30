@@ -8,7 +8,6 @@
 @endsection
 
 @push('styles')
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
     @vite(['resources/css/product.css', 'resources/css/checkout.css'])
 @endpush
 
@@ -18,6 +17,8 @@
         <div class="checkout-header">
             <h1>{{ __('Checkout') }}</h1>
         </div>
+
+        @include('partials.store-notice')
 
         <div id="checkoutEmpty" class="checkout-empty" hidden>
             <p>{{ __('Your basket is empty.') }}</p>
@@ -84,36 +85,64 @@
                         </div>
                     </label>
 
-                    <div class="checkout-field">
-                        <label class="checkout-field-label" for="addressSearch">{{ __('Delivery Address') }}<span
-                                class="required-mark">*</span></label>
+                    <div class="checkout-field-group">
+                        <span class="checkout-field-label">{{ __('Delivery Area') }}<span
+                                class="required-mark">*</span></span>
 
-                        <div class="address-combo" id="addressCombo">
-                            <textarea id="addressSearch" name="address_search" rows="3" autocomplete="new-password"
-                                spellcheck="false" role="combobox" aria-expanded="false" aria-controls="addressList"
-                                aria-autocomplete="list" maxlength="200" placeholder="{{ __('Type your street or area') }}"
-                                required></textarea>
-
-                            <ul class="address-list" id="addressList" role="listbox" hidden></ul>
+                        <div class="checkout-field checkout-field-select">
+                            <span class="checkout-sublabel">{{ __('City / Regency') }}</span>
+                            <div class="area-select" id="areaCity" data-empty="{{ __('Loading...') }}">
+                                <button type="button" class="area-select-trigger is-placeholder" aria-haspopup="listbox"
+                                    aria-expanded="false">
+                                    <span class="area-select-label">{{ __('Select city / regency') }}</span>
+                                    <svg width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true">
+                                        <path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                            stroke-linejoin="round" />
+                                    </svg>
+                                </button>
+                                <ul class="area-select-menu" role="listbox"></ul>
+                            </div>
                         </div>
 
-                        <input type="hidden" id="addrLat" name="lat">
-                        <input type="hidden" id="addrLng" name="lng">
-                        <input type="hidden" id="addrArea" name="address_area">
-                        <small class="address-status" id="addressStatus" data-state=""></small>
-
-                        <div class="address-map-wrap">
-                            <div class="address-map" id="addressMap"></div>
-                            <button type="button" class="address-locate" id="addressLocate">{{ __('Use my location') }}</button>
+                        <div class="checkout-field checkout-field-select">
+                            <span class="checkout-sublabel">{{ __('District (Kecamatan)') }}</span>
+                            <div class="area-select" id="areaDistrict" data-empty="{{ __('Select a city first') }}">
+                                <button type="button" class="area-select-trigger is-placeholder" aria-haspopup="listbox"
+                                    aria-expanded="false">
+                                    <span class="area-select-label">{{ __('Select district') }}</span>
+                                    <svg width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true">
+                                        <path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                            stroke-linejoin="round" />
+                                    </svg>
+                                </button>
+                                <ul class="area-select-menu" role="listbox"></ul>
+                            </div>
                         </div>
-                        <small class="address-hint">{{ __('Tap the map or drag the pin to your exact house location.') }}</small>
+
+                        <div class="checkout-field checkout-field-select">
+                            <span class="checkout-sublabel">{{ __('Village (Kelurahan/Desa)') }}</span>
+                            <div class="area-select" id="areaVillage" data-empty="{{ __('Select a district first') }}">
+                                <button type="button" class="area-select-trigger is-placeholder" aria-haspopup="listbox"
+                                    aria-expanded="false">
+                                    <span class="area-select-label">{{ __('Select village') }}</span>
+                                    <svg width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true">
+                                        <path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                            stroke-linejoin="round" />
+                                    </svg>
+                                </button>
+                                <ul class="area-select-menu" role="listbox"></ul>
+                            </div>
+                        </div>
+
+                        <input type="hidden" id="deliveryAreaId" name="delivery_area_id">
+                        <p class="checkout-area-note" id="areaNote" data-state="">{{ __('Choose your area to see the shipping fee.') }}</p>
                     </div>
 
                     <label class="checkout-field">
-                        <span class="checkout-field-label">{{ __('Address Details') }}<span
+                        <span class="checkout-field-label">{{ __('Street & House Details') }}<span
                                 class="required-mark">*</span></span>
                         <input type="text" id="addressDetail" name="address_detail" maxlength="200" required
-                            placeholder="{{ __('House number, landmark, e.g. green gate next to the mosque') }}">
+                            placeholder="{{ __('Street name, house number, RT/RW, landmark (e.g. green gate next to the mosque)') }}">
                     </label>
                 </form>
             </div>
@@ -126,8 +155,9 @@
                 <span class="checkout-payment-label">{{ __('Total Payment') }}</span>
                 <strong id="checkoutPaymentTotal">IDR 0</strong>
             </div>
-            <button type="button" class="btn btn-primary checkout-pay-btn" id="checkoutPayBtn">
-                {{ __('Proceed to Payment') }}
+            <button type="button" class="btn btn-primary checkout-pay-btn @if (! ($storeStatus['open'] ?? true)) is-closed @endif"
+                id="checkoutPayBtn" @disabled(! ($storeStatus['open'] ?? true))>
+                {{ ($storeStatus['open'] ?? true) ? __('Proceed to Payment') : __('Ordering closed') }}
             </button>
         </div>
     </div>
@@ -136,21 +166,20 @@
 
 @push('scripts')
     @vite('resources/js/basket.js')
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
     @php
         $checkoutText = [
-            'choose' => __('Pick an address from the list or mark it on the map to see your shipping fee.'),
-            'searching' => __('Searching address...'),
-            'markOnMap' => __("My address isn't listed - mark it on the map"),
-            'locating' => __('Getting your location...'),
-            'locationFailed' => __('Could not get your location. Allow location access or mark it on the map.'),
-            'pinned' => __('Pinned location'),
+            'chooseArea' => __('Choose your area to see the shipping fee.'),
+            'selectCity' => __('Select city / regency'),
+            'selectDistrict' => __('Select district'),
+            'selectVillage' => __('Select village'),
+            'feeFor' => __('Shipping fee to :village', ['village' => ':village']),
+            'noAreas' => __('Delivery areas are not available right now. Please try again later.'),
+            'pickArea' => __('Please choose your city, district and village.'),
             'calculating' => __('Calculating shipping fee...'),
-            'noResults' => __('No address found. Try the street name and area.'),
-            'pickAddress' => __('Please choose a suggestion or mark your location on the map.'),
-            'km' => __('km'),
-            'zone' => __('Zone'),
-            'searchError' => __('Address search is unavailable right now. Please try again in a moment.'),
+            'loading' => __('Loading...'),
+            'pickCityFirst' => __('Select a city first'),
+            'pickDistrictFirst' => __('Select a district first'),
+            'loadFailed' => __('Could not load the list. Please reload the page.'),
         ];
     @endphp
 
@@ -159,6 +188,8 @@
             const T = @json($checkoutText);
             let pendingPayment = null;
             let shippingQuote = null;
+            const REGIONS_URL = '{{ route('checkout.regions') }}';
+            const QUOTE_URL = '{{ route('checkout.quote') }}';
 
             function adjustBottomPadding() {
                 const bar = document.getElementById('checkoutPaymentBar');
@@ -240,366 +271,220 @@
                 }
             });
 
-            const addressInput = document.getElementById('addressSearch');
-            const addressList = document.getElementById('addressList');
-            const addressStatus = document.getElementById('addressStatus');
+            /* ---------- Delivery area (kota -> kecamatan -> kelurahan) & ongkir ---------- */
+            const areaNote = document.getElementById('areaNote');
             const addressDetail = document.getElementById('addressDetail');
-            const latInput = document.getElementById('addrLat');
-            const lngInput = document.getElementById('addrLng');
-            const areaInput = document.getElementById('addrArea');
 
-            const GEO = {
-                base: 'https://api.geoapify.com/v1',
-                key: @json(config('shipping.browser_key')),
-                bounds: @json(config('shipping.search_bounds')),
-                origin: @json(config('shipping.origin')),
-            };
-
-            let suggestions = [];
-            let activeIndex = -1;
-            let debounceTimer = null;
-            let suggestAbort = null;
-            let quoteRun = 0;
-            let reverseRun = 0;
-            let lastHouseNo = '';
-            let pickedArea = '';
-            const suggestCache = new Map();
-
-            function setStatus(text, state) {
-                addressStatus.textContent = text;
-                addressStatus.dataset.state = state || '';
+            function setNote(text, state) {
+                areaNote.textContent = text;
+                areaNote.dataset.state = state || '';
             }
 
-            function closeList() {
-                addressList.hidden = true;
-                addressList.innerHTML = '';
-                addressInput.setAttribute('aria-expanded', 'false');
-                addressInput.removeAttribute('aria-activedescendant');
-                activeIndex = -1;
-            }
+            function createDropdown(root) {
+                const trigger = root.querySelector('.area-select-trigger');
+                const label = root.querySelector('.area-select-label');
+                const menu = root.querySelector('.area-select-menu');
+                const listeners = [];
+                const state = { value: '', text: '', placeholder: label.textContent, empty: root.dataset.empty };
 
-            function escapeHtml(value) {
-                const div = document.createElement('div');
-                div.textContent = value;
-                return div.innerHTML;
-            }
+                function placeMenu() {
+                    const rect = trigger.getBoundingClientRect();
+                    const bar = document.getElementById('checkoutPaymentBar');
+                    const barHeight = bar ? bar.offsetHeight : 0;
+                    const below = window.innerHeight - rect.bottom - barHeight - 16;
+                    const above = rect.top - 90;
+                    const up = below < 200 && above > below;
+                    const room = up ? above : below;
 
-            /* ---------- Peta + pin (Leaflet) ---------- */
-            const map = L.map('addressMap', { scrollWheelZoom: false })
-                .setView([GEO.origin.lat, GEO.origin.lng], 12);
+                    root.classList.toggle('is-up', up);
+                    menu.style.maxHeight = Math.max(140, Math.min(260, room)) + 'px';
+                }
 
-            L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                maxZoom: 19,
-                attribution: '&copy; OpenStreetMap contributors',
-            }).addTo(map);
+                function setOpen(open) {
+                    if (open) { placeMenu(); }
+                    root.classList.toggle('is-open', open);
+                    trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+                }
 
-            // Peta ada di dalam blok yang awalnya hidden, jadi ukurannya harus dihitung ulang saat tampil.
-            new ResizeObserver(function () { map.invalidateSize(); }).observe(document.getElementById('addressMap'));
+                function showMessage(text) {
+                    menu.innerHTML = '';
+                    const li = document.createElement('li');
+                    li.className = 'area-select-empty';
+                    li.textContent = text;
+                    menu.appendChild(li);
+                }
 
-            const pinIcon = L.divIcon({
-                className: 'address-pin',
-                html: '<svg width="32" height="40" viewBox="0 0 32 40"><path d="M16 0C7.2 0 0 7.1 0 15.9 0 27.4 16 40 16 40s16-12.6 16-24.1C32 7.1 24.8 0 16 0z" fill="#7a1f2b"/><circle cx="16" cy="15.5" r="6" fill="#fff"/></svg>',
-                iconSize: [32, 40],
-                iconAnchor: [16, 40],
-            });
-
-            L.marker([GEO.origin.lat, GEO.origin.lng], {
-                interactive: false,
-                icon: L.divIcon({ className: 'address-shop', html: '<span>Donat Wawa</span>', iconSize: [0, 0] }),
-            }).addTo(map);
-
-            let pin = null;
-
-            function placePin(lat, lng) {
-                if (!pin) {
-                    pin = L.marker([lat, lng], { draggable: true, icon: pinIcon }).addTo(map);
-                    pin.on('dragend', function () {
-                        const p = pin.getLatLng();
-                        pinMoved(p.lat, p.lng);
+                function choose(value, text) {
+                    state.value = value;
+                    state.text = text;
+                    label.textContent = text || state.placeholder;
+                    trigger.classList.toggle('is-placeholder', !value);
+                    trigger.classList.remove('is-invalid');
+                    Array.prototype.forEach.call(menu.querySelectorAll('.area-select-option'), function (li) {
+                        li.classList.toggle('is-selected', value !== '' && li.dataset.value === value);
                     });
-                } else {
-                    pin.setLatLng([lat, lng]);
                 }
-            }
 
-            map.on('click', function (e) {
-                closeList();
-                placePin(e.latlng.lat, e.latlng.lng);
-                pinMoved(e.latlng.lat, e.latlng.lng);
-            });
-
-            /* ---------- Autocomplete (langsung ke Geoapify dari browser) ---------- */
-
-            // "Jalan Pahlawan No. 339, Balearjosari" -> cari "Jalan Pahlawan, Balearjosari",
-            // nomor rumahnya (339) dipisah dan dimasukkan ke kolom Detail Alamat.
-            function parseQuery(raw) {
-                let houseNo = '';
-                let text = raw.replace(/\b(?:nomor|nmr|no)\.?\s*([0-9]+[a-z]?(?:\s*[\/-]\s*[0-9a-z]+)?)/i, function (m, n) {
-                    houseNo = n.replace(/\s+/g, '');
-                    return ' ';
+                trigger.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    const willOpen = !root.classList.contains('is-open');
+                    if (willOpen) {
+                        document.dispatchEvent(new CustomEvent('area-select:open', { detail: root }));
+                    }
+                    setOpen(willOpen);
                 });
-                text = text.replace(/\brt\.?\s*\d+(\s*\/?\s*rw\.?\s*\d+)?/ig, ' ').replace(/\brw\.?\s*\d+/ig, ' ');
-                text = text.replace(/\s+/g, ' ').replace(/\s*,\s*(,\s*)*/g, ', ').replace(/^[,\s]+|[,\s]+$/g, '');
-                return { text: text, houseNo: houseNo };
+
+                document.addEventListener('area-select:open', function (e) {
+                    if (e.detail !== root) { setOpen(false); }
+                });
+
+                menu.addEventListener('click', function (e) {
+                    const li = e.target.closest('.area-select-option');
+                    if (!li) { return; }
+                    choose(li.dataset.value, li.textContent);
+                    setOpen(false);
+                    listeners.forEach(function (cb) { cb(); });
+                });
+
+                document.addEventListener('click', function (e) {
+                    if (!root.contains(e.target)) { setOpen(false); }
+                });
+
+                document.addEventListener('keydown', function (e) {
+                    if (e.key === 'Escape') { setOpen(false); }
+                });
+
+                showMessage(state.empty);
+
+                return {
+                    get value() { return state.value; },
+                    get text() { return state.text; },
+                    fill: function (placeholder, options, emptyText) {
+                        state.placeholder = placeholder;
+                        menu.innerHTML = '';
+                        if (options.length === 0) {
+                            showMessage(emptyText || state.empty);
+                        }
+                        options.forEach(function (opt) {
+                            const li = document.createElement('li');
+                            li.setAttribute('role', 'option');
+                            li.className = 'area-select-option';
+                            li.dataset.value = String(opt.value);
+                            li.textContent = opt.label;
+                            menu.appendChild(li);
+                        });
+                        choose('', '');
+                    },
+                    loading: function (placeholder) {
+                        state.placeholder = placeholder;
+                        showMessage(T.loading);
+                        choose('', '');
+                    },
+                    markInvalid: function () { trigger.classList.add('is-invalid'); },
+                    onChange: function (cb) { listeners.push(cb); },
+                };
             }
 
-            function showList() {
-                if (addressList.querySelector('.address-attribution') === null) {
-                    addressList.insertAdjacentHTML('beforeend', '<li class="address-attribution" aria-hidden="true">Powered by Geoapify &middot; &copy; OpenStreetMap contributors</li>');
-                }
-                addressList.hidden = false;
-                addressInput.setAttribute('aria-expanded', 'true');
+            const citySelect = createDropdown(document.getElementById('areaCity'));
+            const districtSelect = createDropdown(document.getElementById('areaDistrict'));
+            const villageSelect = createDropdown(document.getElementById('areaVillage'));
+
+            const areaIdInput = document.getElementById('deliveryAreaId');
+            let quoteToken = 0;
+
+            function loadRegions(level, parent) {
+                const query = new URLSearchParams({ level: level });
+                if (parent) { query.set('parent', parent); }
+
+                return fetch(REGIONS_URL + '?' + query.toString(), { headers: { 'Accept': 'application/json' } })
+                    .then(function (res) { return res.ok ? res.json() : { data: [] }; })
+                    .then(function (body) {
+                        return body.data.map(function (row) { return { label: row.name, value: row.id }; });
+                    })
+                    .catch(function () { return []; });
             }
 
-            function renderLoading() {
-                addressList.innerHTML = '<li class="address-empty">' + escapeHtml(T.searching) + '</li>';
-                showList();
+            function resetQuote() {
+                quoteToken++;
+                shippingQuote = null;
+                pendingPayment = null;
+                areaIdInput.value = '';
+                setNote(T.chooseArea, '');
+                render();
             }
 
-            function renderSuggestions() {
-                let html = '';
+            function updateQuote() {
+                resetQuote();
 
-                if (suggestions.length === 0) {
-                    html += '<li class="address-empty">' + escapeHtml(T.noResults) + '</li>';
-                } else {
-                    html += suggestions.map(function (s, i) {
-                        return '<li class="address-option' + (i === activeIndex ? ' is-active' : '') + '" role="option" id="addressOption' + i + '" data-index="' + i + '">'
-                            + '<strong>' + escapeHtml(s.main) + '</strong>'
-                            + (s.secondary ? '<span>' + escapeHtml(s.secondary) + '</span>' : '')
-                            + '</li>';
-                    }).join('');
-                }
-
-                html += '<li class="address-option address-option-map" data-map="1"><strong>' + escapeHtml(T.markOnMap) + '</strong></li>';
-
-                addressList.innerHTML = html;
-                showList();
-            }
-
-            function fetchSuggestions(query) {
-                const cacheKey = query.toLowerCase();
-
-                if (suggestCache.has(cacheKey)) {
-                    suggestions = suggestCache.get(cacheKey);
-                    activeIndex = -1;
-                    renderSuggestions();
+                if (!villageSelect.value) {
                     return;
                 }
 
-                if (suggestAbort) { suggestAbort.abort(); }
-                const controller = new AbortController();
-                suggestAbort = controller;
-                const timer = setTimeout(function () { controller.abort(); }, 6000);
+                const token = quoteToken;
+                setNote(T.calculating, '');
 
-                const b = GEO.bounds;
-                const params = new URLSearchParams({
-                    text: query,
-                    lang: 'id',
-                    limit: '6',
-                    format: 'json',
-                    filter: 'rect:' + [b.low.lng, b.low.lat, b.high.lng, b.high.lat].join(','),
-                    bias: 'proximity:' + GEO.origin.lng + ',' + GEO.origin.lat,
-                    apiKey: GEO.key,
+                postJson(QUOTE_URL, {
+                    regency_id: citySelect.value,
+                    district_id: districtSelect.value,
+                    village_id: villageSelect.value,
+                }).then(function (quote) {
+                    if (token !== quoteToken) { return; }
+                    areaIdInput.value = quote.delivery_area_id;
+                    shippingQuote = { fee: quote.fee, village: quote.village };
+                    setNote('', 'ok');
+                    render();
+                }).catch(function (error) {
+                    if (token !== quoteToken) { return; }
+                    setNote(error.message, 'error');
                 });
-
-                renderLoading();
-
-                fetch(GEO.base + '/geocode/autocomplete?' + params.toString(), { signal: controller.signal })
-                    .then(function (res) {
-                        if (!res.ok) { throw new Error(T.searchError); }
-                        return res.json();
-                    })
-                    .then(function (body) {
-                        const seen = new Set();
-
-                        suggestions = (body.results || []).filter(function (r) {
-                            if (r.lat == null || r.lon == null || seen.has(r.place_id)) { return false; }
-                            seen.add(r.place_id);
-                            return true;
-                        }).map(function (r) {
-                            return {
-                                main: r.address_line1 || r.formatted || '',
-                                secondary: r.address_line2 || '',
-                                area: r.formatted || '',
-                                lat: r.lat,
-                                lng: r.lon,
-                            };
-                        });
-
-                        suggestCache.set(cacheKey, suggestions);
-                        activeIndex = -1;
-                        renderSuggestions();
-                    })
-                    .catch(function () {
-                        if (suggestAbort !== controller) { return; }
-                        closeList();
-                        setStatus(T.searchError, 'error');
-                    })
-                    .finally(function () { clearTimeout(timer); });
             }
 
-            /* ---------- Ongkir ---------- */
-            function resetQuote() {
-                if (!shippingQuote && !latInput.value) { return; }
-                shippingQuote = null;
-                latInput.value = '';
-                lngInput.value = '';
-                quoteRun++;
-                pendingPayment = null;
-                render();
+            function onCityChange() {
+                districtSelect.fill(T.selectDistrict, [], T.pickCityFirst);
+                villageSelect.fill(T.selectVillage, [], T.pickDistrictFirst);
+                resetQuote();
+
+                if (!citySelect.value) { return; }
+
+                districtSelect.loading(T.selectDistrict);
+
+                loadRegions('districts', citySelect.value).then(function (options) {
+                    districtSelect.fill(T.selectDistrict, options, T.loadFailed);
+                    if (options.length === 0) { setNote(T.loadFailed, 'error'); }
+                });
             }
 
-            function requestQuote(lat, lng) {
-                latInput.value = lat.toFixed(6);
-                lngInput.value = lng.toFixed(6);
-                addressInput.setCustomValidity('');
-                shippingQuote = null;
-                pendingPayment = null;
-                render();
-                setStatus(T.calculating, 'loading');
+            function onDistrictChange() {
+                villageSelect.fill(T.selectVillage, [], T.pickDistrictFirst);
+                resetQuote();
 
-                const run = ++quoteRun;
+                if (!districtSelect.value) { return; }
 
-                postJson('{{ route('checkout.shipping-quote') }}', { lat: lat, lng: lng })
-                    .then(function (quote) {
-                        if (run !== quoteRun) { return; }
-                        shippingQuote = quote;
-                        pendingPayment = null;
-                        setStatus(quote.distance_km.toFixed(1) + ' ' + T.km + ' - ' + T.zone + ' ' + quote.zone, 'ok');
-                        render();
-                    })
-                    .catch(function (err) {
-                        if (run !== quoteRun) { return; }
-                        shippingQuote = null;
-                        setStatus(err.message || T.searchError, 'error');
-                        render();
-                    });
+                villageSelect.loading(T.selectVillage);
+
+                loadRegions('villages', districtSelect.value).then(function (options) {
+                    villageSelect.fill(T.selectVillage, options, T.loadFailed);
+                    if (options.length === 0) { setNote(T.loadFailed, 'error'); }
+                });
             }
 
-            function setArea(text) {
-                pickedArea = text;
-                areaInput.value = text;
-            }
+            citySelect.loading(T.selectCity);
 
-            // Pin digeser / peta diketuk / "lokasiku": hitung ongkir langsung, lalu cari nama areanya.
-            function pinMoved(lat, lng) {
-                const fallback = T.pinned + ' (' + lat.toFixed(5) + ', ' + lng.toFixed(5) + ')';
-                setArea(fallback);
-                requestQuote(lat, lng);
+            loadRegions('regencies').then(function (options) {
+                citySelect.fill(T.selectCity, options, T.noAreas);
+                if (options.length === 0) { setNote(T.noAreas, 'error'); }
+            });
 
-                const run = ++reverseRun;
-                const params = new URLSearchParams({ lat: lat, lon: lng, lang: 'id', format: 'json', apiKey: GEO.key });
-
-                fetch(GEO.base + '/geocode/reverse?' + params.toString())
-                    .then(function (res) { return res.ok ? res.json() : null; })
-                    .then(function (body) {
-                        if (run !== reverseRun || !body || !body.results || !body.results[0]) { return; }
-                        const r = body.results[0];
-                        const text = r.formatted || [r.address_line1, r.address_line2].filter(Boolean).join(', ');
-                        if (!text) { return; }
-                        setArea(text);
-                        addressInput.value = text;
-                    })
-                    .catch(function () { /* nama area hanya pelengkap, ongkir tetap jalan */ });
-            }
-
-            function chooseSuggestion(index) {
-                const picked = suggestions[index];
-                if (!picked) { return; }
-
-                addressInput.value = picked.main + (picked.secondary ? ', ' + picked.secondary : '');
-                setArea(picked.area || addressInput.value);
-                reverseRun++;
-
-                if (lastHouseNo && !addressDetail.value.trim()) {
-                    addressDetail.value = 'No. ' + lastHouseNo;
-                }
-
-                closeList();
-                placePin(picked.lat, picked.lng);
-                map.setView([picked.lat, picked.lng], 17);
-                requestQuote(picked.lat, picked.lng);
-            }
+            citySelect.onChange(onCityChange);
+            districtSelect.onChange(onDistrictChange);
+            villageSelect.onChange(updateQuote);
 
             function fullAddress() {
+                const village = villageSelect.text;
                 const detail = addressDetail.value.trim();
-                return detail ? detail + ', ' + pickedArea : pickedArea;
+                const area = village ? village + ', Kec. ' + districtSelect.text + ', ' + citySelect.text : '';
+                return detail ? detail + ', ' + area : area;
             }
-
-            document.getElementById('addressLocate').addEventListener('click', function () {
-                if (!navigator.geolocation) { setStatus(T.locationFailed, 'error'); return; }
-                setStatus(T.locating, 'loading');
-
-                navigator.geolocation.getCurrentPosition(function (pos) {
-                    const lat = pos.coords.latitude;
-                    const lng = pos.coords.longitude;
-                    map.setView([lat, lng], 17);
-                    placePin(lat, lng);
-                    pinMoved(lat, lng);
-                }, function () {
-                    setStatus(T.locationFailed, 'error');
-                }, { enableHighAccuracy: true, timeout: 10000 });
-            });
-
-            addressInput.addEventListener('input', function () {
-                resetQuote();
-                addressInput.setCustomValidity('');
-
-                const parsed = parseQuery(addressInput.value.trim());
-                clearTimeout(debounceTimer);
-
-                if (parsed.text.length < 3) {
-                    if (suggestAbort) { suggestAbort.abort(); suggestAbort = null; }
-                    closeList();
-                    setStatus(T.choose, '');
-                    return;
-                }
-
-                lastHouseNo = parsed.houseNo;
-                setStatus(T.choose, '');
-                debounceTimer = setTimeout(function () { fetchSuggestions(parsed.text); }, 250);
-            });
-
-            addressInput.addEventListener('keydown', function (e) {
-                if (e.key === 'Enter' && (addressList.hidden || suggestions.length === 0 || activeIndex < 0)) {
-                    e.preventDefault();
-                    return;
-                }
-
-                if (addressList.hidden || suggestions.length === 0) { return; }
-
-                if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-                    e.preventDefault();
-                    const step = e.key === 'ArrowDown' ? 1 : -1;
-                    activeIndex = (activeIndex + step + suggestions.length) % suggestions.length;
-                    renderSuggestions();
-                    addressInput.setAttribute('aria-activedescendant', 'addressOption' + activeIndex);
-                } else if (e.key === 'Enter' && activeIndex >= 0) {
-                    e.preventDefault();
-                    chooseSuggestion(activeIndex);
-                } else if (e.key === 'Escape') {
-                    closeList();
-                }
-            });
-
-            addressList.addEventListener('mousedown', function (e) {
-                const option = e.target.closest('.address-option');
-                if (!option) { return; }
-                e.preventDefault();
-
-                if (option.dataset.map) {
-                    closeList();
-                    setStatus(T.choose, '');
-                    document.getElementById('addressMap').scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    return;
-                }
-
-                chooseSuggestion(Number(option.dataset.index));
-            });
-
-            document.addEventListener('click', function (e) {
-                if (!e.target.closest('#addressCombo')) { closeList(); }
-            });
 
             function postJson(url, payload) {
                 return fetch(url, {
@@ -627,9 +512,7 @@
                 const payload = {
                     name: formData.get('name'),
                     phone: formData.get('phone'),
-                    lat: formData.get('lat'),
-                    lng: formData.get('lng'),
-                    address_area: formData.get('address_area'),
+                    delivery_area_id: areaIdInput.value,
                     address_detail: formData.get('address_detail'),
                     items: items.map(function (item) { return { slug: item.slug, qty: item.qty }; }),
                 };
@@ -650,12 +533,20 @@
             });
 
             document.getElementById('checkoutPayBtn').addEventListener('click', function () {
+                if (window.orderingOpen === false) {
+                    return;
+                }
+
                 const form = document.getElementById('checkoutForm');
 
                 if (!shippingQuote) {
-                    addressInput.setCustomValidity(T.pickAddress);
-                } else {
-                    addressInput.setCustomValidity('');
+                    const missing = [citySelect, districtSelect, villageSelect].filter(function (d) { return !d.value; });
+                    if (missing.length) {
+                        missing[0].markInvalid();
+                        setNote(T.pickArea, 'error');
+                    }
+                    areaNote.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    return;
                 }
 
                 if (!form.reportValidity()) {
@@ -667,11 +558,16 @@
 
                 const payBtn = document.getElementById('checkoutPayBtn');
                 payBtn.disabled = true;
+                payBtn.dataset.busy = '1';
                 payBtn.textContent = window.I18N.processing;
 
                 function resetButton() {
-                    payBtn.disabled = false;
-                    payBtn.textContent = window.I18N.proceed;
+                    delete payBtn.dataset.busy;
+                    // Toko bisa saja tutup selagi pembeli membayar: ikuti status terbaru.
+                    const open = window.orderingOpen !== false;
+                    payBtn.disabled = !open;
+                    payBtn.classList.toggle('is-closed', !open);
+                    payBtn.textContent = open ? window.I18N.proceed : window.I18N.orderingClosed;
                 }
 
                 const ready = pendingPayment
