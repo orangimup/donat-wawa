@@ -30,7 +30,8 @@
                     {{ __('Change Photo') }}
                 </button>
                 <span class="admin-dot">·</span>
-                <button type="button" class="admin-link-btn admin-link-btn-danger" id="removePhotoBtn">{{ __('Remove Photo') }}</button>
+                <button type="button" class="admin-link-btn admin-link-btn-danger"
+                    id="removePhotoBtn">{{ __('Remove Photo') }}</button>
             </div>
         </div>
     </div>
@@ -45,7 +46,8 @@
 <div class="admin-form-grid">
     <div class="admin-form-group">
         <label for="name">{{ __('PRODUCT NAME') }} <span class="admin-required">*</span></label>
-        <input type="text" name="name" id="name" value="{{ old('name') }}" placeholder="{{ __('Enter product name...') }}">
+        <input type="text" name="name" id="name" value="{{ old('name') }}"
+            placeholder="{{ __('Enter product name...') }}">
         @error('name')
             <span class="admin-form-error">{{ $message }}</span>
         @enderror
@@ -57,7 +59,7 @@
             <button type="button" class="admin-select-trigger {{ old('category') ? '' : 'is-placeholder' }}"
                 id="categoryTrigger" aria-haspopup="listbox" aria-expanded="false">
                 <span id="categoryTriggerLabel">
-                    {{ old('category') === 'classics' ? __('Classics') : (old('category') === 'special' ? __('Special') : __('Select Category...')) }}
+                    {{ old('category') === 'classics' ? __('Classics') : (old('category') === 'special' ? __('Special') : (old('category') === 'bundle' ? __('Bundle') : __('Select Category...'))) }}
                 </span>
                 <svg width="10" height="6" viewBox="0 0 10 6" fill="none">
                     <path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
@@ -66,9 +68,17 @@
             </button>
             <ul class="admin-select-menu" id="categoryMenu" role="listbox">
                 <li role="option" data-value="classics"
-                    class="admin-select-option {{ old('category') === 'classics' ? 'is-selected' : '' }}">{{ __('Classics') }}</li>
+                    class="admin-select-option {{ old('category') === 'classics' ? 'is-selected' : '' }}">
+                    {{ __('Classics') }}
+                </li>
                 <li role="option" data-value="special"
-                    class="admin-select-option {{ old('category') === 'special' ? 'is-selected' : '' }}">{{ __('Special') }}</li>
+                    class="admin-select-option {{ old('category') === 'special' ? 'is-selected' : '' }}">
+                    {{ __('Special') }}
+                </li>
+                <li role="option" data-value="bundle"
+                    class="admin-select-option {{ old('category') === 'bundle' ? 'is-selected' : '' }}">
+                    {{ __('Bundle') }}
+                </li>
             </ul>
         </div>
         <input type="hidden" name="category" id="category" value="{{ old('category') }}">
@@ -97,6 +107,28 @@
         @error('stock')
             <span class="admin-form-error">{{ $message }}</span>
         @enderror
+    </div>
+
+    <div class="admin-form-group full admin-schedule-block" id="bundleScheduleBlock"
+        style="{{ old('category') === 'bundle' ? '' : 'display:none;' }}">
+        <label>{{ __('BUNDLE SCHEDULE') }}</label>
+
+        <div class="admin-form-grid">
+            <div class="admin-form-group">
+                <label for="availableFrom">{{ __('START DATE') }}</label>
+                <input type="date" name="available_from" id="availableFrom" value="{{ old('available_from') }}">
+                @error('available_from')
+                    <span class="admin-form-error">{{ $message }}</span>
+                @enderror
+            </div>
+            <div class="admin-form-group">
+                <label for="availableUntil">{{ __('END DATE') }}</label>
+                <input type="date" name="available_until" id="availableUntil" value="{{ old('available_until') }}">
+                @error('available_until')
+                    <span class="admin-form-error">{{ $message }}</span>
+                @enderror
+            </div>
+        </div>
     </div>
 
     <div class="admin-form-group full">

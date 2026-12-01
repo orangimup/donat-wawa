@@ -9,49 +9,47 @@ class HomeController extends Controller
 {
     public function index(Request $request)
     {
-        $bundles = [
-            [
-                'badge' => 'Best Seller',
-                'image' => asset('assets/images/donat-bundling.png'),
-                'name' => 'Family Box Package (6 Favorite Variants)',
-                'description' => '6 favorite artisan donut flavors (Classic Glaze, Choco Melt, Strawberry Dream, Zen Matcha, Salted Caramel, Honey Lemon). Perfect for family gatherings & office friends.',
-                'price' => 20000,
-                'price_formatted' => $this->formatRupiah(20000),
-            ],
-            [
-                'badge' => 'Best Seller',
-                'image' => asset('assets/images/bundling-chocolate.png'),
-                'name' => 'Combo Party Box Chocolate + 2 Iced Coffee',
-                'description' => '12 selected artisan donuts a combination of Chocolate + 2 Salted Caramel Latte flavored coffees. Perfect for office gatherings or hangouts.',
-                'price' => 68000,
-                'price_formatted' => $this->formatRupiah(68000),
-            ],
-        ];
+        // Bundle packages are rows in menu_items (category = bundle). Only the ones whose
+        // sale window includes today are shown, so the admin can rotate them weekly/monthly.
+        $bundles = MenuItem::query()
+            ->withReserved()
+            ->currentBundles()
+            ->orderByRaw("badge = 'best_seller' desc")
+            ->orderByRaw('available_until is null')
+            ->orderBy('available_until')
+            ->latest()
+            ->take(4)
+            ->get()
+            ->map(fn(MenuItem $item) => $this->present($item) + [
+                'period_label' => $item->period_label,
+            ]);
 
         $menuItems = MenuItem::query()
+            ->withReserved()
+            ->onMenu()
             ->where('status', 'active')
             ->orderByRaw("badge = 'best_seller' desc")
             ->orderByRaw("badge = 'new' desc")
             ->latest()
             ->take(8)
             ->get()
-            ->map(fn(MenuItem $item) => [
-                'slug' => $item->slug,
-                'name' => $item->name,
-                'description' => $item->description,
-                'image' => $item->image_url,
-                'price' => $item->price,
-                'price_formatted' => $item->price_formatted,
-                'badge' => $item->badge,
-                'status' => $item->is_available ? 'available' : 'unavailable',
-                'category' => $item->category,
-            ]);
+            ->map(fn(MenuItem $item) => $this->present($item));
 
         return view('user.home', compact('bundles', 'menuItems'));
     }
 
-    private function formatRupiah(int $amount): string
+    private function present(MenuItem $item): array
     {
-        return 'Rp ' . number_format($amount, 0, ',', '.');
+        return [
+            'slug' => $item->slug,
+            'name' => $item->name,
+            'description' => $item->description,
+            'image' => $item->image_url,
+            'price' => $item->price,
+            'price_formatted' => $item->price_formatted,
+            'badge' => $item->badge,
+            'status' => $item->is_available ? 'available' : 'unavailable',
+            'category' => $item->category,
+        ];
     }
 }

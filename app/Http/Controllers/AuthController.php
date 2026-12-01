@@ -36,7 +36,6 @@ class AuthController extends Controller
             'email' => $validated['email'],
             'phone' => $validated['phone'],
             'password' => Hash::make($validated['password']),
-            'language' => in_array(session('language'), ['en', 'id'], true) ? session('language') : config('app.locale'),
         ]);
 
         Auth::login($user);
@@ -76,11 +75,6 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
-        if (in_array(session('language'), ['en', 'id'], true)) {
-            Auth::user()->update(['language' => session('language')]);
-            app()->setLocale(session('language'));
-        }
-
         if (Auth::user()->role === 'admin') {
             return redirect()->route('admin.dashboard')->with('status', __('Signed in successfully. Welcome back!'));
         }
@@ -116,7 +110,6 @@ class AuthController extends Controller
                 'email' => $email,
                 'google_id' => $google->getId(),
                 'password' => Hash::make(Str::random(40)),
-                'language' => in_array(session('language'), ['en', 'id'], true) ? session('language') : config('app.locale'),
             ]);
         } elseif ($user->google_id === null) {
             $user->update(['google_id' => $google->getId()]);
@@ -133,11 +126,6 @@ class AuthController extends Controller
         Auth::login($user, true);
 
         $request->session()->regenerate();
-
-        if (in_array(session('language'), ['en', 'id'], true)) {
-            $user->update(['language' => session('language')]);
-            app()->setLocale(session('language'));
-        }
 
         if ($user->role === 'admin') {
             return redirect()->route('admin.dashboard')->with('status', __('Signed in successfully. Welcome back!'));
@@ -156,11 +144,18 @@ class AuthController extends Controller
     public function logout(Request $request): RedirectResponse
     {
         $wasAdmin = Auth::user()?->role === 'admin';
+        $language = session('language');
 
         Auth::logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
+        // keep the language the customer was browsing in instead of snapping back to the default
+        if (in_array($language, ['en', 'id'], true)) {
+            session(['language' => $language]);
+            app()->setLocale($language);
+        }
 
         if ($wasAdmin) {
             return redirect()->route('home')->with('status', __('You have been signed out.'));

@@ -14,11 +14,31 @@
     color: #fff;
     display: flex;
     flex-direction: column;
-    /* Jarak vertikal menyesuaikan tinggi layar supaya semua menu muat tanpa scroll. */
     padding: clamp(12px, 2vh, 20px) 14px;
     position: sticky;
     top: 0;
     height: 100vh;
+}
+
+.admin-shell {
+    display: flex;
+    align-items: flex-start;
+    min-height: 100vh;
+}
+
+.admin-sidebar {
+    width: 230px;
+    flex: 0 0 230px;
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    overflow-y: auto;
+}
+
+.admin-main {
+    flex: 1;
+    min-width: 0;
 }
 
 .admin-sidebar-head {
@@ -527,8 +547,7 @@
 .admin-table {
     width: 100%;
     border-collapse: collapse;
-    /* FIX: shrunk again so it doesn't need to be scrolled/dragged horizontally */
-    min-width: 940px;
+    min-width: 1040px;
 }
 
 .admin-table th {
@@ -555,24 +574,41 @@
 .admin-table tr:last-child td {
     border-bottom: none;
 }
-
-/* FIX: first column is now "No." (no longer Image), still narrow */
 .admin-table td:first-child,
 .admin-table th:first-child {
     width: 44px;
     text-align: center;
 }
 
-/* FIX: second column ("Image") needs its own fixed width so the 52px thumbnail fits neatly */
+/* ID Produk */
 .admin-table td:nth-child(2),
 .admin-table th:nth-child(2) {
+    width: 90px;
+    white-space: nowrap;
+}
+
+/* Image */
+.admin-table td:nth-child(3),
+.admin-table th:nth-child(3) {
     width: 76px;
 }
 
-/* FIX: Description column kept narrow so the table doesn't widen and force horizontal scroll */
+/* Name */
 .admin-table td:nth-child(4),
 .admin-table th:nth-child(4) {
+    min-width: 150px;
+}
+
+/* Description */
+.admin-table td:nth-child(5),
+.admin-table th:nth-child(5) {
     width: 160px;
+}
+
+/* Price & Stock jangan pecah baris ("Rp" / "3.000") */
+.admin-table td:nth-child(7),
+.admin-table td:nth-child(8) {
+    white-space: nowrap;
 }
 
 .admin-table-thumb {
@@ -827,6 +863,7 @@
 
 .admin-form-group input[type="text"],
 .admin-form-group input[type="number"],
+.admin-form-group input[type="date"],
 .admin-form-group select,
 .admin-form-group textarea {
     border: 1.5px solid var(--border-soft);
@@ -893,9 +930,7 @@
     color: var(--text-dark);
     background: #fff;
 }
-
-/* FIX: hide the default browser spin buttons on number inputs — they clash with
-   the rounded pill inputs and render tiny/cramped (see stock quantity field). */
+ 
 .admin-form-group input[type="number"]::-webkit-inner-spin-button,
 .admin-form-group input[type="number"]::-webkit-outer-spin-button {
     -webkit-appearance: none;
@@ -905,8 +940,7 @@
 .admin-form-group input[type="number"] {
     -moz-appearance: textfield;
 }
-
-/* ===== Image dropzone (add mode) ===== */
+ 
 .admin-dropzone {
     display: flex;
     flex-direction: column;
@@ -1145,25 +1179,35 @@
 }
 
 /* ===== Responsive ===== */
+/* ===== Responsive Sidebar ===== */
 @media (max-width: 960px) {
     .admin-sidebar {
         position: fixed;
-        left: -260px;
-        z-index: 50;
-        transition: left 0.2s ease;
+        inset: 0 auto 0 0;
+        width: 260px;
+        height: 100dvh;
+        max-height: 100dvh;
+        overflow-y: auto;
+        z-index: 100;
+        transform: translateX(-100%);
+        transition: transform 0.25s ease;
         box-shadow: 0 0 40px rgba(0, 0, 0, 0.2);
     }
 
     .admin-shell.sidebar-open .admin-sidebar {
-        left: 0;
+        transform: translateX(0);
     }
 
     .admin-sidebar-toggle-mobile {
         display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
     }
 
-    .admin-form-grid {
-        grid-template-columns: 1fr;
+    .admin-main {
+        width: 100%;
+        min-width: 0;
     }
 }
 
@@ -1263,4 +1307,141 @@
     color: var(--primary);
     filter: none;
     box-shadow: 0 6px 18px rgba(78, 52, 46, 0.2);
+}
+
+/* ===== Date input ===== */
+.admin-form-group input[type="date"] {
+    min-height: 44px;
+    cursor: pointer;
+}
+
+.admin-form-group input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.6;
+}
+
+.admin-form-group input[type="date"]::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
+}
+
+.admin-schedule-block > .admin-form-grid {
+    margin-top: 6px;
+}
+
+.admin-schedule-block .admin-form-group {
+    margin-bottom: 0;
+}
+
+/* ===== Admin product detail (product-show) ===== */
+.admin-detail {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 28px;
+    align-items: start;
+}
+
+.admin-detail-media {
+    border-radius: 20px;
+    overflow: hidden;
+    background: var(--secondary);
+    aspect-ratio: 1 / 1;
+}
+
+.admin-detail-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.admin-detail-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px 24px;
+    margin: 0;
+}
+
+.admin-detail-list .full {
+    grid-column: 1 / -1;
+}
+
+.admin-detail-list dt {
+    margin-bottom: 4px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--maroon-darker, var(--text-dark));
+}
+
+.admin-detail-list dd {
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: var(--text-dark);
+}
+
+@media (max-width: 760px) {
+    .admin-detail,
+    .admin-detail-list {
+        grid-template-columns: 1fr;
+    }
+}
+.admin-shell {
+    display: flex;
+    align-items: stretch;
+    min-height: 100vh;
+}
+
+.admin-sidebar {
+    position: relative;
+    top: auto;
+    left: auto;
+    bottom: auto;
+
+    width: 230px;
+    flex: 0 0 230px;
+
+    height: auto;
+    min-height: 100vh;
+
+    display: flex;
+    flex-direction: column;
+
+    align-self: stretch;
+    overflow-y: auto;
+    box-sizing: border-box;
+}
+
+.admin-main {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+    margin-left: 0;
+}
+
+@media (max-width: 960px) {
+    .admin-sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+
+        width: 260px;
+        height: 100dvh;
+        min-height: 100dvh;
+
+        transform: translateX(-100%);
+        transition: transform 0.25s ease;
+        z-index: 100;
+    }
+
+    .admin-shell.sidebar-open .admin-sidebar {
+        transform: translateX(0);
+    }
+
+    .admin-main {
+        width: 100%;
+        margin-left: 0;
+    }
 }

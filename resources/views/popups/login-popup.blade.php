@@ -58,7 +58,7 @@
                 @else
                     <span></span>
                 @endif
-                <a href="#" class="auth-link-sm" onclick="return false;">{{ __('Forgot Password?') }}</a>
+                <a href="{{ route('password.request') }}" class="auth-link-sm" onclick="openAuthPopup('forgot'); return false;">{{ __('Forgot Password?') }}</a>
             </div>
         </div>
 

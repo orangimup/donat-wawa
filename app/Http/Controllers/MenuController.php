@@ -13,6 +13,7 @@ class MenuController extends Controller
         $category = $request->get('category', 'all');
 
         $paginated = MenuItem::query()
+            ->onMenu()
             ->search($search)
             ->ofMenuFilter($category)
             ->orderByDesc('created_at')

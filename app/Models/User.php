@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use App\Notifications\ResetPasswordNotification;
 
 #[Fillable([
     'name',
@@ -51,6 +52,11 @@ class User extends Authenticatable
         static::created(function (User $user) {
             $user->notificationPreference()->create([]);
         });
+    }
+
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new ResetPasswordNotification($token));
     }
 
     public function notificationPreference(): \Illuminate\Database\Eloquent\Relations\HasOne

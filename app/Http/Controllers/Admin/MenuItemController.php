@@ -59,12 +59,16 @@ class MenuItemController extends Controller
 
         $menuItem = MenuItem::create($validated);
 
-        // Only customers who switched "New Product Alerts" on are notified.
         app(\App\Services\NotificationService::class)->newProduct($menuItem);
 
         return redirect()
             ->route('admin.menu-items.index')
             ->with('status', __('Produk berhasil ditambahkan.'));
+    }
+
+    public function show(MenuItem $menuItem)
+    {
+        return view('admin.product-show', ['item' => $menuItem]);
     }
 
     public function update(Request $request, MenuItem $menuItem): RedirectResponse
@@ -107,16 +111,26 @@ class MenuItemController extends Controller
             $request->merge(['badge' => null]);
         }
 
+        // The sale window only applies to bundles; blank dates mean "no limit on that side".
+        foreach (['available_from', 'available_until'] as $field) {
+            if ($request->input($field) === '' || $request->input('category') !== 'bundle') {
+                $request->merge([$field => null]);
+            }
+        }
+
         return $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:1000'],
-            'category' => ['required', 'in:classics,special'],
+            'category' => ['required', 'in:classics,special,bundle'],
             'badge' => ['nullable', 'in:best_seller,new'],
             'price' => ['required', 'integer', 'min:0'],
             'stock' => ['required', 'integer', 'min:0'],
             'status' => ['required', 'in:active,inactive'],
             'image' => ['nullable', 'image', 'max:2048'],
+            'available_from' => ['nullable', 'date'],
+            'available_until' => ['nullable', 'date', 'after_or_equal:available_from'],
         ], [
+            'available_until.after_or_equal' => __('End date must be on or after the start date.'),
             'name.required' => __('Nama produk wajib diisi.'),
             'category.required' => __('Kategori wajib dipilih.'),
             'price.required' => __('Harga wajib diisi.'),

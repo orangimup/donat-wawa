@@ -35,7 +35,7 @@ class OrderService
                     ? 0
                     : $menuItem->stock - ($reserved[$menuItem->id] ?? 0);
 
-                if ($menuItem === null || $menuItem->status !== 'active' || $available < $qty) {
+                if ($menuItem === null || $menuItem->status !== 'active' || !$menuItem->isWithinSalePeriod() || $available < $qty) {
                     throw ValidationException::withMessages([
                         'items' => __(':name is unavailable or has insufficient stock.', [
                             'name' => $menuItem?->name ?? $slug,

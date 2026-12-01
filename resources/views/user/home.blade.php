@@ -25,6 +25,7 @@
         </div>
     </section>
 
+    @if($bundles->isNotEmpty())
     <section class="section" id="bundling">
         <div class="container-ww">
             <div class="section-heading">
@@ -38,8 +39,9 @@
             </div>
         </div>
     </section>
+    @endif
 
-    <section class="section" id="menu" style="padding-top:0;">
+    <section class="section" id="menu" @if($bundles->isNotEmpty()) style="padding-top:0;" @endif>
         <div class="container-ww">
             <div class="section-heading">
                 <h2>{{ __('Favorite Menu') }}</h2>
@@ -76,7 +78,7 @@
                             </div>
                         </div>
                     </div>
-                    <a href="menu" class="btn btn-white">{{ __('Order for Your Event') }}</a>
+                    <a href="{{ route('menu') }}" class="btn btn-white">{{ __('Order for Your Event') }}</a>
                 </div>
             </div>
         </div>

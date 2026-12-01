@@ -22,7 +22,7 @@
         <div class="admin-toolbar">
             <div class="admin-filter-pills">
                 @php
-                    $tabs = ['all' => 'All', 'classics' => 'Classics', 'special' => 'Special'];
+                    $tabs = ['all' => 'All', 'classics' => 'Classics', 'special' => 'Special', 'bundle' => 'Bundle'];
                 @endphp
                 @foreach ($tabs as $key => $label)
                     <a href="{{ route('admin.menu-items.index', array_filter(['category' => $key, 'search' => $search, 'sort' => $sort])) }}"
@@ -104,9 +104,18 @@
                             </td>
                             <td>
                                 <div class="admin-table-actions">
+                                    <a href="{{ route('admin.menu-items.show', $item) }}" class="admin-icon-btn"
+                                        aria-label="{{ __('View :p1', ['p1' => $item->name]) }}">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path>
+                                            <circle cx="12" cy="12" r="3"></circle>
+                                        </svg>
+                                    </a>
                                     <button type="button" class="admin-icon-btn" aria-label="{{ __('Edit :p1', ['p1' => $item->name]) }}"
                                         onclick="openEditModal(this)" data-id="{{ $item->id }}" data-id-produk="{{ $item->id_produk }}" data-name="{{ $item->name }}"
                                         data-description="{{ $item->description }}" data-category="{{ $item->category }}"
+                                        data-available-from="{{ $item->available_from?->format('Y-m-d') }}" data-available-until="{{ $item->available_until?->format('Y-m-d') }}"
                                         data-price="{{ $item->price }}"
                                         data-stock="{{ $item->stock }}" data-status="{{ $item->status }}"
                                         data-has-image="{{ $item->image ? '1' : '0' }}" data-image-url="{{ $item->image_url }}"
@@ -193,7 +202,7 @@
         </div>
     </div>
 
-        <div class="admin-modal-overlay admin-modal-overlay-center" id="deleteModalOverlay">
+    <div class="admin-modal-overlay admin-modal-overlay-center" id="deleteModalOverlay">
         <div class="admin-modal admin-modal-sm">
             <div class="admin-modal-head">
                 <div>
@@ -287,7 +296,7 @@
             const statusToggleHint = document.getElementById('statusToggleHint');
             const statusField = document.getElementById('status');
 
-            const fields = ['name', 'description', 'price', 'stock'];
+            const fields = ['name', 'description', 'price', 'stock', 'availableFrom', 'availableUntil'];
 
             function showDropzone() {
                 dropzone.style.display = 'flex';
@@ -353,7 +362,8 @@
             const categoryTriggerLabel = document.getElementById('categoryTriggerLabel');
             const categoryMenu = document.getElementById('categoryMenu');
             const categoryField = document.getElementById('category');
-            const categoryLabels = { classics: @json(__('Classics')), special: @json(__('Special')) };
+            const categoryLabels = { classics: @json(__('Classics')), special: @json(__('Special')), bundle: @json(__('Bundle')) };
+            const bundleScheduleBlock = document.getElementById('bundleScheduleBlock');
 
             function closeCategoryMenu() {
                 categorySelect.classList.remove('is-open');
@@ -364,6 +374,7 @@
                 categoryField.value = value || '';
                 categoryTriggerLabel.textContent = categoryLabels[value] || @json(__('Select Category...'));
                 categoryTrigger.classList.toggle('is-placeholder', !value);
+                bundleScheduleBlock.style.display = value === 'bundle' ? '' : 'none';
                 categoryMenu.querySelectorAll('.admin-select-option').forEach(function (o) {
                     o.classList.toggle('is-selected', o.dataset.value === value);
                 });

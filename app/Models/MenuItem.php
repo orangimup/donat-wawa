@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use Database\Factories\MenuItemFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -12,20 +11,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
-#[Fillable([
-    'name',
-    'slug',
-    'description',
-    'category',
-    'badge',
-    'price',
-    'stock',
-    'image',
-    'status',
-])]
 class MenuItem extends Model
 {
     use HasFactory;
+
+    public const CATEGORY_BUNDLE = 'bundle';
 
     protected $fillable = [
         'id_produk',
@@ -38,6 +28,8 @@ class MenuItem extends Model
         'stock',
         'image',
         'status',
+        'available_from',
+        'available_until',
     ];
 
     protected function casts(): array
@@ -45,6 +37,8 @@ class MenuItem extends Model
         return [
             'price' => 'integer',
             'stock' => 'integer',
+            'available_from' => 'date',
+            'available_until' => 'date',
         ];
     }
 
@@ -61,9 +55,6 @@ class MenuItem extends Model
         });
     }
 
-    /**
-     * Generate the next global sequential product code, e.g. DW-001, DW-002.
-     */
     public static function nextIdProduk(): string
     {
         $last = static::query()
@@ -98,9 +89,6 @@ class MenuItem extends Model
         return $this->hasMany(Review::class);
     }
 
-    /**
-     * Route model binding uses the slug instead of the numeric id.
-     */
     public function getRouteKeyName(): string
     {
         return 'slug';
@@ -116,17 +104,26 @@ class MenuItem extends Model
     protected function imageUrl(): Attribute
     {
         return Attribute::make(
-            get: fn() => $this->image
-                ? asset('storage/' . $this->image)
-                : asset('assets/images/donat.png'),
+            get: fn() => match (true) {
+                blank($this->image) => asset('assets/images/donat.png'),
+                str_starts_with($this->image, 'assets/') => asset($this->image),
+                default => asset('storage/' . $this->image),
+            },
         );
     }
 
-    /**
-     * Stock people can still order = physical stock minus what unpaid orders are holding.
-     * An unpaid order only holds stock until its payment window closes, so no cron is needed:
-     * once the window passes the order simply stops being counted.
-     */
+    protected function categoryLabel(): Attribute
+    {
+        return Attribute::make(
+            get: fn() => match ($this->category) {
+                'classics' => __('Classics'),
+                'special' => __('Special'),
+                self::CATEGORY_BUNDLE => __('Bundle'),
+                default => __(ucfirst((string) $this->category)),
+            },
+        );
+    }
+
     protected function availableStock(): Attribute
     {
         return Attribute::make(
@@ -137,14 +134,9 @@ class MenuItem extends Model
     protected function isAvailable(): Attribute
     {
         return Attribute::make(
-            get: fn() => $this->status === 'active' && $this->available_stock > 0,
+            get: fn() => $this->status === 'active' && $this->isWithinSalePeriod() && $this->available_stock > 0,
         );
     }
-
-    /**
-     * Order lines that currently hold stock: the order is still waiting, its payment window is
-     * open, and it has not been paid yet (paid orders already had their stock deducted).
-     */
     private static function reservationQuery(): \Illuminate\Database\Query\Builder
     {
         return DB::table('order_items')
@@ -158,7 +150,6 @@ class MenuItem extends Model
             });
     }
 
-    /** @return array<int,int> menu_item_id => reserved quantity */
     public static function reservedQuantities(iterable $menuItemIds): array
     {
         return static::reservationQuery()
@@ -172,7 +163,6 @@ class MenuItem extends Model
 
     public function reservedQuantity(): int
     {
-        // Listings use scopeWithReserved() so this does not run one query per item.
         if (array_key_exists('reserved_qty', $this->attributes)) {
             return (int) $this->attributes['reserved_qty'];
         }
@@ -182,7 +172,6 @@ class MenuItem extends Model
             ->sum('order_items.quantity');
     }
 
-    /** Load reserved quantities in the same query. Use on every list that shows availability. */
     public function scopeWithReserved(Builder $query): Builder
     {
         if (empty($query->getQuery()->columns)) {
@@ -196,15 +185,53 @@ class MenuItem extends Model
         ]);
     }
 
+    public function isBundle(): bool
+    {
+        return $this->category === self::CATEGORY_BUNDLE;
+    }
+
+    public function isWithinSalePeriod(): bool
+    {
+        if (!$this->isBundle()) {
+            return true;
+        }
+
+        $today = now()->startOfDay();
+
+        return ($this->available_from === null || $this->available_from->lte($today))
+            && ($this->available_until === null || $this->available_until->gte($today));
+    }
+
+    protected function periodLabel(): Attribute
+    {
+        return Attribute::make(
+            get: fn() => $this->available_until
+                ? __('Available until :date', ['date' => $this->available_until->translatedFormat('j M Y')])
+                : null,
+        );
+    }
+
+    public function scopeOnMenu(Builder $query): Builder
+    {
+        return $query->where('category', '!=', self::CATEGORY_BUNDLE);
+    }
+
+    public function scopeCurrentBundles(Builder $query): Builder
+    {
+        $today = now()->toDateString();
+
+        return $query
+            ->where('category', self::CATEGORY_BUNDLE)
+            ->where('status', 'active')
+            ->where(fn($q) => $q->whereNull('available_from')->orWhere('available_from', '<=', $today))
+            ->where(fn($q) => $q->whereNull('available_until')->orWhere('available_until', '>=', $today));
+    }
+
     public function scopeSearch(Builder $query, ?string $term): Builder
     {
         return $query->when(filled($term), fn($q) => $q->where('name', 'like', '%' . $term . '%'));
     }
 
-    /**
-     * Filters by admin "category" tabs (all/classics/special) — used on the
-     * admin product management page.
-     */
     public function scopeOfCategory(Builder $query, ?string $category): Builder
     {
         return $query->when(
@@ -213,10 +240,6 @@ class MenuItem extends Model
         );
     }
 
-    /**
-     * Filters by the public menu pills, which mix the "category" column
-     * (classics/special) with the "badge" column (best_seller/new).
-     */
     public function scopeOfMenuFilter(Builder $query, ?string $filter): Builder
     {
         if (!$filter || $filter === 'all') {

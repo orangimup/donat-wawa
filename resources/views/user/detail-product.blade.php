@@ -40,10 +40,17 @@
                         @endif
                     </span>
                 </div>
+
+                @if($product->category === 'bundle' && ($product->available_from || $product->available_until))
+    <p class="bundle-period">
+        {{ __('Available') }}:
+        {{ $product->available_from?->translatedFormat('j M Y') ?? '…' }}
+        –
+        {{ $product->available_until?->translatedFormat('j M Y') ?? '…' }}
+    </p>
+@endif
                 
                 @if ($product->is_available)
-                    {{-- Dua keadaan dirender sekaligus; data-when menampilkan yang cocok dengan status toko,
-                         jadi status bisa berganti lewat AJAX tanpa memuat ulang halaman. --}}
                     <div data-when="open">
                         <div class="product-order-form">
                             <span class="qty-label">{{ mb_strtoupper(__('Quantity')) }}</span>

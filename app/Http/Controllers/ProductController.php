@@ -15,8 +15,10 @@ class ProductController extends Controller
 
     public function show(MenuItem $menu_item, ReviewService $reviews): View
     {
+        // Bundles suggest regular donuts; regular donuts suggest their own category.
         $related = MenuItem::query()
-            ->where('category', $menu_item->category)
+            ->onMenu()
+            ->when(!$menu_item->isBundle(), fn ($q) => $q->where('category', $menu_item->category))
             ->where('id', '!=', $menu_item->id)
             ->where('status', 'active')
             ->inRandomOrder()

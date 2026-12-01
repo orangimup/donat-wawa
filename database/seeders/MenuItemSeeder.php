@@ -11,7 +11,6 @@ class MenuItemSeeder extends Seeder
     public function run(): void
     {
         $items = [
-            // ===== CLASSICS =====
             [
                 'image' => 'nNf7kHKxBxfMAUQPbtwntqjIEHq3sCQ7wElWAkR1.png',
                 'name' => 'Original Glaze', 'category' => 'classics', 'badge' => 'best_seller',
@@ -117,6 +116,29 @@ class MenuItemSeeder extends Seeder
             $item['slug'] = Str::slug($item['name']);
 
             MenuItem::updateOrCreate(['image' => $item['image']], $item);
+        }
+        
+        $bundles = [
+            [
+                'image' => 'assets/images/donat-bundling.png',
+                'name' => 'Family Box Package (6 Favorite Variants)', 'category' => 'bundle', 'badge' => 'best_seller',
+                'price' => 20000, 'stock' => 30, 'status' => 'active',
+                'description' => '6 favorite artisan donut flavors (Classic Glaze, Choco Melt, Strawberry Dream, Zen Matcha, Salted Caramel, Honey Lemon). Perfect for family gatherings & office friends.',
+            ],
+            [
+                'image' => 'assets/images/bundling-chocolate.png',
+                'name' => 'Combo Party Box Chocolate + 2 Iced Coffee', 'category' => 'bundle', 'badge' => 'best_seller',
+                'price' => 68000, 'stock' => 20, 'status' => 'active',
+                'description' => '12 selected artisan donuts a combination of Chocolate + 2 Salted Caramel Latte flavored coffees. Perfect for office gatherings or hangouts.',
+            ],
+        ];
+
+        foreach ($bundles as $bundle) {
+            $bundle['slug'] = Str::slug($bundle['name']);
+            $bundle['available_from'] = now()->startOfMonth()->toDateString();
+            $bundle['available_until'] = now()->endOfMonth()->toDateString();
+
+            MenuItem::updateOrCreate(['slug' => $bundle['slug']], $bundle);
         }
     }
 }

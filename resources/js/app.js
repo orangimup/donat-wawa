@@ -7,15 +7,15 @@ document.addEventListener('DOMContentLoaded', function () {
 
     window.openAuthPopup = function (which) {
         if (!authOverlay) return;
-        const login = document.getElementById('loginPopup');
-        const register = document.getElementById('registerPopup');
-        if (which === 'register') {
-            login.style.display = 'none';
-            register.style.display = 'block';
-        } else {
-            register.style.display = 'none';
-            login.style.display = 'block';
-        }
+        const popups = {
+            login: document.getElementById('loginPopup'),
+            register: document.getElementById('registerPopup'),
+            forgot: document.getElementById('forgotPopup'),
+        };
+        const target = popups[which] ? which : 'login';
+        Object.keys(popups).forEach(function (name) {
+            if (popups[name]) popups[name].style.display = name === target ? 'block' : 'none';
+        });
         authOverlay.classList.add('open');
         document.body.style.overflow = 'hidden';
     };
@@ -44,7 +44,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
 
         const autoOpen = authOverlay.getAttribute('data-auth-open');
-        if (autoOpen === 'login' || autoOpen === 'register') {
+        if (autoOpen === 'login' || autoOpen === 'register' || autoOpen === 'forgot') {
             openAuthPopup(autoOpen);
         }
     }
