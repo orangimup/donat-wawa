@@ -10,12 +10,12 @@
 <article class="bundle-card {{ $isSoldOut ? 'is-soldout' : '' }}">
     <div class="bundle-card-media">
         @if($badgeLabel)
-            <span class="badge">{{ $badgeLabel }}</span>
+            <span class="bundle-badge">{{ $badgeLabel }}</span>
         @endif
         <img src="{{ $bundle['image'] }}" alt="{{ $bundle['name'] }}" loading="lazy">
     </div>
     <div class="bundle-card-body">
-        <h3><a href="{{ route('product.show', $bundle['slug']) }}">{{ $bundle['name'] }}</a></h3>
+        <h3><a href="{{ route('product.show', $bundle['slug']) }}" class="bundle-card-link">{{ $bundle['name'] }}</a></h3>
         <p>{{ $bundle['description'] }}</p>
 
         @if(!empty($bundle['period_label']))

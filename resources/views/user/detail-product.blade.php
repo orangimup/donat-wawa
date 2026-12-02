@@ -8,6 +8,19 @@
 
 @section('content')
 
+    @php
+        $hasPeriod = $product->isBundle() && ($product->available_from || $product->available_until);
+        $periodText = null;
+
+        if ($hasPeriod) {
+            $periodText = match (true) {
+                $product->available_from && $product->available_until => $product->available_from->translatedFormat('j M Y') . ' – ' . $product->available_until->translatedFormat('j M Y'),
+                (bool) $product->available_until => __('Available until :date', ['date' => $product->available_until->translatedFormat('j M Y')]),
+                default => __('Available from :date', ['date' => $product->available_from->translatedFormat('j M Y')]),
+            };
+        }
+    @endphp
+
     <div class="product-page-wrap">
 
         <section class="container-ww product-detail">
@@ -23,6 +36,16 @@
                 @unless ($product->is_available)
                     <span class="menu-soldout-pill">{{ __('Sold Out') }}</span>
                 @endunless
+
+                @if ($hasPeriod)
+                    <span class="product-period-chip">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3" y="4.5" width="18" height="16" rx="3"></rect>
+                            <path d="M8 2.5v4M16 2.5v4M3 10h18"></path>
+                        </svg>
+                        {{ $periodText }}
+                    </span>
+                @endif
             </div>
 
             <div class="product-info">
@@ -41,14 +64,7 @@
                     </span>
                 </div>
 
-                @if($product->category === 'bundle' && ($product->available_from || $product->available_until))
-    <p class="bundle-period">
-        {{ __('Available') }}:
-        {{ $product->available_from?->translatedFormat('j M Y') ?? '…' }}
-        –
-        {{ $product->available_until?->translatedFormat('j M Y') ?? '…' }}
-    </p>
-@endif
+
                 
                 @if ($product->is_available)
                     <div data-when="open">

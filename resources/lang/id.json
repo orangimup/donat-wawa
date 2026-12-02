@@ -1123,5 +1123,9 @@
     "Set 1 month": "Atur 1 bulan",
     "The bundle only shows on the homepage and can only be ordered within these dates. Leave both empty to keep it showing all the time.": "Paket bundling hanya tampil di beranda dan hanya bisa dipesan di antara tanggal ini. Kosongkan keduanya agar tampil terus.",
     "Available until :date": "Tersedia sampai :date",
-    "End date must be on or after the start date.": "Tanggal selesai harus sama dengan atau setelah tanggal mulai."
+    "End date must be on or after the start date.": "Tanggal selesai harus sama dengan atau setelah tanggal mulai.",
+    "Available from :date": "Tersedia mulai :date",
+    "Product Info": "Info Produk",
+    "Product Photo": "Foto Produk",
+    "← Back to products": "← Kembali ke produk"
 }

@@ -173,71 +173,12 @@
                     $order['refund_needs_bank'] => __('Waiting for bank account'),
                     default => __('Refund in progress'),
                 };
-                $refundTitle = match (true) {
-                    $refund['status'] === 'refunded' => __('Refund selesai'),
-                    $refund['status'] === 'rejected' => __('Pengajuan refund ditolak'),
-                    $refund['status'] === 'approved' => __('Pengajuan disetujui'),
-                    $refund['status'] === 'picked_up' => __('Barang sudah diambil'),
-                    $byCustomer => __('Pengajuan sedang ditinjau'),
-                    default => __('Refund diproses'),
-                };
-                $refundMessage = match (true) {
-                    $refund['status'] === 'refunded' => __('Dana sudah dikembalikan ke kamu.'),
-                    $refund['status'] === 'rejected' => __('Pengajuan refund kamu tidak dapat disetujui.'),
-                    $refund['status'] === 'approved' => __('Kurir toko akan mengambil pesananmu. Mohon siapkan barangnya dan pastikan kamu bisa dihubungi.'),
-                    $refund['status'] === 'picked_up' => __('Barang sudah kami terima dan sedang diperiksa. Dana akan segera dikembalikan.'),
-                    $byCustomer => __('Admin Donat Wawa sedang memeriksa bukti yang kamu kirim.'),
-                    $order['refund_needs_bank'] => __('Your order was cancelled, so your payment will be refunded. Add your bank account so we can send it.'),
-                    default => __('Your refund is being processed.'),
-                };
             @endphp
             <div class="od-card od-refund-status od-refund-status--{{ $refund['status'] }}">
                 <div class="od-refund-status-head">
                     <h2 class="od-card-title">{{ __('Refund') }}</h2>
                     <span class="od-refund-status-pill">{{ $refundPill }}</span>
                 </div>
-                <div class="od-refund-banner od-refund-banner--{{ $refund['status'] }}">
-                    <span class="od-refund-banner-icon" aria-hidden="true">
-                        @switch($refund['status'])
-                            @case('approved')
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"></path>
-                                    <path d="M15 18H9"></path>
-                                    <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"></path>
-                                    <circle cx="17" cy="18" r="2"></circle>
-                                    <circle cx="7" cy="18" r="2"></circle>
-                                </svg>
-                                @break
-                            @case('picked_up')
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path>
-                                    <path d="m3.27 6.96 8.73 5.05 8.73-5.05"></path>
-                                    <path d="M12 22.08V12"></path>
-                                </svg>
-                                @break
-                            @case('refunded')
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M20 6 9 17l-5-5"></path>
-                                </svg>
-                                @break
-                            @case('rejected')
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M18 6 6 18M6 6l12 12"></path>
-                                </svg>
-                                @break
-                            @default
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <circle cx="12" cy="12" r="10"></circle>
-                                    <path d="M12 6v6l4 2"></path>
-                                </svg>
-                        @endswitch
-                    </span>
-                    <div class="od-refund-banner-text">
-                        <strong>{{ $refundTitle }}</strong>
-                        <span>{{ $refundMessage }}</span>
-                    </div>
-                </div>
-
                 @if ($showRefundSteps)
                     <div class="od-stepper od-refund-stepper {{ $refundDone ? 'od-stepper--done' : '' }}">
                         @foreach ($refundSteps as $index => $step)

@@ -225,16 +225,6 @@
 }
 
 /* ===== Delivery areas (per kelurahan) ===== */
-.zone-guide {
-    margin: 0 0 14px;
-    padding: 10px 14px;
-    border-radius: 12px;
-    background: #fbf3f1;
-    font-size: 13px;
-    line-height: 1.5;
-    color: var(--tertiary);
-}
-
 .zone-modal {
     max-width: 480px;
 }

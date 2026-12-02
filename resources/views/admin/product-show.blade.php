@@ -2,79 +2,87 @@
 
 @section('title', $item->name . ' — Donat Wawa')
 
+@push('styles')
+    @vite(['resources/css/admin/order.css', 'resources/css/admin/transaction.css'])
+@endpush
+
 @section('content')
+
+    @php
+        $isActive = $item->status === 'active';
+    @endphp
 
     <div class="admin-page-header">
         <div>
             <h1>{{ $item->name }}</h1>
             <p>{{ __('ID Produk') }}: {{ $item->id_produk }}</p>
         </div>
-        <div class="admin-header-actions">
-            <a href="{{ route('admin.menu-items.index') }}" class="admin-btn admin-btn-outline">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M19 12H5"></path>
-                    <path d="m12 19-7-7 7-7"></path>
-                </svg>
-                {{ __('Back') }}
-            </a>
-        </div>
+        <span class="admin-status-pill {{ $isActive ? 'admin-status-active' : 'admin-status-inactive' }}">
+            {{ __(ucfirst($item->status)) }}
+        </span>
     </div>
 
-    <div class="admin-card admin-detail">
-        <div class="admin-detail-media">
-            <img src="{{ $item->image_url }}" alt="{{ $item->name }}">
-        </div>
+    <div class="order-detail-grid">
 
-        <div class="admin-detail-body">
-            <dl class="admin-detail-list">
-                <div>
-                    <dt>{{ __('ID Produk') }}</dt>
-                    <dd>{{ $item->id_produk }}</dd>
-                </div>
-                <div>
-                    <dt>{{ __('Category') }}</dt>
-                    <dd>{{ __(ucfirst($item->category)) }}</dd>
-                </div>
-                <div>
-                    <dt>{{ __('Price') }}</dt>
-                    <dd>Rp {{ number_format($item->price, 0, ',', '.') }}</dd>
-                </div>
-                <div>
-                    <dt>{{ __('Stock') }}</dt>
-                    <dd>{{ $item->stock }} pcs</dd>
-                </div>
-                <div>
-                    <dt>{{ __('Status') }}</dt>
-                    <dd>
-                        <span
-                            class="admin-status-pill {{ $item->status === 'active' ? 'admin-status-active' : 'admin-status-inactive' }}">
-                            {{ __(ucfirst($item->status)) }}
-                        </span>
-                    </dd>
-                </div>
+        <div class="order-detail-main">
 
-                @if ($item->category === 'bundle')
+            {{-- Product info --}}
+            <div class="admin-card order-detail-card">
+                <h2 class="order-detail-title">{{ __('Product Info') }}</h2>
+                <div class="order-detail-facts">
                     <div>
-                        <dt>{{ __('Bundle Period') }}</dt>
-                        <dd>
-                            @if ($item->available_from || $item->available_until)
-                                {{ $item->available_from?->translatedFormat('j F Y') ?? '…' }}
-                                –
-                                {{ $item->available_until?->translatedFormat('j F Y') ?? '…' }}
-                            @else
-                                {{ __('Always available') }}
-                            @endif
-                        </dd>
+                        <span class="order-summary-label">{{ __('ID Produk') }}</span>
+                        <div class="order-summary-value">{{ $item->id_produk }}</div>
                     </div>
-                @endif
+                    <div>
+                        <span class="order-summary-label">{{ __('Category') }}</span>
+                        <div class="order-summary-value">{{ __(ucfirst($item->category)) }}</div>
+                    </div>
+                    <div>
+                        <span class="order-summary-label">{{ __('Price') }}</span>
+                        <div class="order-summary-value">Rp {{ number_format($item->price, 0, ',', '.') }}</div>
+                    </div>
+                    <div>
+                        <span class="order-summary-label">{{ __('Stock') }}</span>
+                        <div class="order-summary-value">{{ $item->stock }} pcs</div>
+                    </div>
 
-                <div class="full">
-                    <dt>{{ __('Description') }}</dt>
-                    <dd>{{ $item->description ?: '-' }}</dd>
+                    @if ($item->category === 'bundle')
+                        <div class="is-wide">
+                            <span class="order-summary-label">{{ __('Bundle Period') }}</span>
+                            <div class="order-summary-value">
+                                @if ($item->available_from || $item->available_until)
+                                    {{ $item->available_from?->translatedFormat('j F Y') ?? '…' }}
+                                    –
+                                    {{ $item->available_until?->translatedFormat('j F Y') ?? '…' }}
+                                @else
+                                    {{ __('Always available') }}
+                                @endif
+                            </div>
+                        </div>
+                    @endif
                 </div>
-            </dl>
+            </div>
+
+            {{-- Description --}}
+            <div class="admin-card order-detail-card">
+                <h2 class="order-detail-title">{{ __('Description') }}</h2>
+                <p class="order-detail-text">{{ $item->description ?: '-' }}</p>
+            </div>
+        </div>
+
+        <div class="order-detail-side">
+
+            {{-- Photo --}}
+            <div class="admin-card order-detail-card">
+                <h2 class="order-detail-title">{{ __('Product Photo') }}</h2>
+                <div class="admin-detail-media">
+                    <img src="{{ $item->image_url }}" alt="{{ $item->name }}">
+                </div>
+            </div>
         </div>
     </div>
+
+    <p class="order-detail-back"><a href="{{ route('admin.menu-items.index') }}">{{ __('← Back to products') }}</a></p>
 
 @endsection

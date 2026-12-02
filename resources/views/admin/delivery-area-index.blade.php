@@ -21,11 +21,6 @@
         ];
 
         $oldActive = old('is_active', '1') === '1';
-
-        $guideText = collect($feeGuide)
-            ->take(5)
-            ->map(fn ($g) => rtrim(rtrim(number_format($g[0], 1, '.', ''), '0'), '.') . '–' . rtrim(rtrim(number_format($g[1], 1, '.', ''), '0'), '.') . ' km: ' . $formatRupiah($g[2]))
-            ->implode('  ·  ');
     @endphp
 
     <div class="admin-page-header">
@@ -43,11 +38,6 @@
     </div>
 
     <div class="admin-card">
-        <p class="zone-guide">
-            <strong>{{ __('Fee guide by distance') }}</strong>
-            ({{ __('from :origin', ['origin' => $originLabel]) }}): {{ $guideText }}
-        </p>
-
         <div class="admin-toolbar">
             <div class="admin-filter-pills">
                 <a href="{{ route('admin.delivery-area', array_filter(['search' => $search, 'sort' => $sort])) }}"
